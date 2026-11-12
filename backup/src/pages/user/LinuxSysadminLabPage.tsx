@@ -307,7 +307,7 @@ function minutesLeft(expires: string | null | undefined, now: number) {
   return Number.isNaN(left) ? null : Math.max(0, left);
 }
 
-const SubmitBar: React.FC<{ filename: string; grading: boolean }> = ({ filename, grading }) => {
+const SubmitBar: React.FC<{ filename: string; grading: boolean; practice?: boolean }> = ({ filename, grading, practice = false }) => {
   const [copied, setCopied] = useState(false);
   const command = `submit ~/${filename}`;
   const copy = async () => {
@@ -319,7 +319,13 @@ const SubmitBar: React.FC<{ filename: string; grading: boolean }> = ({ filename,
   };
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800">
-      {!grading ? (
+      {!grading && practice ? (
+        <ol className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600 dark:text-slate-300" aria-label="How to finish this challenge">
+          <li><span className="font-semibold text-slate-900 dark:text-white">1.</span> Write <code className="font-mono text-[13px]">~/{filename}</code></li>
+          <li><span className="font-semibold text-slate-900 dark:text-white">2.</span> <span className="font-semibold text-emerald-700 dark:text-emerald-300">Run practice</span> on the sample data, fix, repeat</li>
+          <li><span className="font-semibold text-slate-900 dark:text-white">3.</span> <span className="font-semibold">Submit for grading</span> when it works</li>
+        </ol>
+      ) : !grading ? (
         <span className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
           When you are ready, run
           <button
@@ -339,7 +345,7 @@ const SubmitBar: React.FC<{ filename: string; grading: boolean }> = ({ filename,
           Grading your work. Progress is beside the brief.
         </span>
       )}
-      <span className="hidden text-xs text-slate-400 sm:block">Graded on a separate machine</span>
+      <span className="hidden text-xs text-slate-400 sm:block">{practice ? 'Practice is not graded · grading uses new values' : 'Graded on a separate machine'}</span>
     </div>
   );
 };
@@ -349,7 +355,7 @@ export const LinuxSysadminLabPage: React.FC<{ workshop?: boolean; race?: boolean
   const catalog = CATALOGS[workshop ? 'workshop' : race ? 'race' : 'sysadmin'];
   const basePath = catalog.basePath;
   const { labId } = useParams<{ labId?: string }>();
-  const { apiFetch, token } = useAuth();
+  const { apiFetch, token, user } = useAuth();
 
   const [labs, setLabs] = useState<SysadminLabSummary[]>([]);
   const [detail, setDetail] = useState<SysadminLabDetail | null>(null);
@@ -916,7 +922,9 @@ export const LinuxSysadminLabPage: React.FC<{ workshop?: boolean; race?: boolean
                     terminalTitle={detail.title.replace(/^\d+\.\s*/, '')}
                     height="clamp(460px, calc(100vh - 196px), 1000px)"
                     onCommand={handleTerminalCommand}
-                    editor={race && detail.submission_filename ? { file: detail.submission_filename } : undefined}
+                    editor={detail.submission_filename ? { file: detail.submission_filename } : undefined}
+                    practice={!race && !workshop}
+                    draftOwner={user ? String(user.id) : undefined}
                   />
                 ) : (
                   <div className="range-wash flex min-h-[clamp(460px,calc(100vh-196px),1000px)] flex-col items-center justify-center rounded-3xl px-6 text-center ring-1 ring-slate-200/70 dark:ring-slate-800">
@@ -954,7 +962,7 @@ export const LinuxSysadminLabPage: React.FC<{ workshop?: boolean; race?: boolean
                     </p>
                   </div>
                 )}
-                <SubmitBar filename={detail.submission_filename} grading={waitingForResult} />
+                <SubmitBar filename={detail.submission_filename} grading={waitingForResult} practice={!race && !workshop} />
               </section>
             </div>
           )}

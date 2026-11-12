@@ -18,6 +18,8 @@ interface CodeEditorModalProps {
   onSave: (text: string) => void;
   onChange: (text: string) => void;
   onClose: () => void;
+  /** The workspace has a `practice` command (Linux System Administration). */
+  practice?: boolean;
 }
 
 const darkHighlight = HighlightStyle.define([
@@ -43,8 +45,11 @@ const editorTheme = EditorView.theme({
 }, { dark: true });
 
 const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
-  filename, initialText, note, saving, saveMessage, onSave, onChange, onClose,
+  filename, initialText, note, saving, saveMessage, onSave, onChange, onClose, practice = false,
 }) => {
+  // Tidying turns tabs into spaces, which is right for Python but breaks shell
+  // here-documents (<<-EOF relies on tabs), so shell files are saved exactly as typed.
+  const isPython = filename.endsWith('.py');
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const [cursor, setCursor] = useState({ line: 1, col: 1 });
@@ -54,13 +59,17 @@ const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
   const currentText = useCallback(() => viewRef.current?.state.doc.toString() ?? '', []);
 
   const save = useCallback(() => {
+    if (!isPython) {
+      onSave(currentText());
+      return;
+    }
     const tidy = tidyIndentation(currentText());
     const view = viewRef.current;
     if (view && tidy !== view.state.doc.toString()) {
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: tidy } });
     }
     onSave(tidy);
-  }, [currentText, onSave]);
+  }, [currentText, onSave, isPython]);
   const saveRef = useRef(save);
   useEffect(() => { saveRef.current = save; }, [save]);
   const closeRef = useRef(onClose);
@@ -74,7 +83,7 @@ const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
         doc: initialText,
         extensions: [
           basicSetup,
-          python(),
+          isPython ? python() : [],
           syntaxHighlighting(darkHighlight),
           indentUnit.of('    '),
           EditorState.tabSize.of(4),
@@ -101,7 +110,7 @@ const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
       view.destroy();
       viewRef.current = null;
     };
-  }, [initialText]);
+  }, [initialText, isPython]);
 
   const fixIndentation = () => {
     const view = viewRef.current;
@@ -121,17 +130,17 @@ const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
             <div className="truncate font-mono text-[13px] font-semibold text-slate-100">~/{filename}</div>
             <div className="truncate text-[11px] text-slate-400">Save writes this file, the one the brief asks for</div>
           </div>
-          <span className="hidden shrink-0 rounded-full bg-white/5 px-2 py-0.5 text-xs text-slate-400 lg:inline">Python · 4 spaces</span>
+          <span className="hidden shrink-0 rounded-full bg-white/5 px-2 py-0.5 text-xs text-slate-400 lg:inline">{isPython ? 'Python · 4 spaces' : 'Shell script'}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
+          {isPython && <button
             type="button"
             onClick={fixIndentation}
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
             title="Turn tabs into four spaces and remove trailing spaces"
           >
             <Wand2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Tidy indentation</span>
-          </button>
+          </button>}
           <button
             type="button"
             onClick={save}
@@ -155,7 +164,9 @@ const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
         <span className="tabular">Ln {cursor.line}, Col {cursor.col}</span>
         <span role="status" className={saveMessage?.startsWith('Saved') ? 'text-emerald-400' : 'text-amber-300'}>{saveMessage ?? ''}</span>
         <span className="hidden truncate md:inline">
-          Esc goes back to the terminal · then run <code className="font-mono text-slate-300">submit ~/{filename}</code>
+          {practice
+            ? <>Esc goes back to the terminal · Run practice tries it on the sample data</>
+            : <>Esc goes back to the terminal · then run <code className="font-mono text-slate-300">submit ~/{filename}</code></>}
         </span>
       </div>
     </div>

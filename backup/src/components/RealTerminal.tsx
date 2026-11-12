@@ -3,7 +3,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
-import { RefreshCw, Terminal as TerminalIcon, Maximize2, Minimize2, CheckCircle2, AlertCircle, FileCode2, Loader2, SquareTerminal } from 'lucide-react';
+import { RefreshCw, Terminal as TerminalIcon, Maximize2, Minimize2, CheckCircle2, AlertCircle, FileCode2, Loader2, SquareTerminal, Play, RotateCcw, Send } from 'lucide-react';
 import {
   isSafeFilename, opensFile, loadCommand, parseLoadOutput, parseSaveOutput, readDraft, saveCommands, writeDraft,
 } from './terminalEditor';
@@ -27,6 +27,10 @@ interface RealTerminalProps {
   editor?: { file: string };
   /** When false, do not open the terminal WebSocket (e.g. while session is not RUNNING). */
   enabled?: boolean;
+  /** The workspace has a `practice` command: show Run practice and Reset sample. */
+  practice?: boolean;
+  /** Whose editor drafts these are (the signed-in user), so drafts are not shared. */
+  draftOwner?: string;
 }
 
 export const RealTerminal: React.FC<RealTerminalProps> = ({
@@ -40,6 +44,8 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
   terminalTitle,
   editor,
   enabled = true,
+  practice = false,
+  draftOwner = 'anonymous',
 }) => {
   const terminalRef = useRef<HTMLDivElement>(null);
   const termInstanceRef = useRef<Terminal | null>(null);
@@ -382,7 +388,7 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
     setSaveMessage(null);
     const output = await runCaptured('load', [loadCommand(file)], 5000);
     const fromWorkspace = output === null ? null : parseLoadOutput(output);
-    const draft = readDraft(labId, file);
+    const draft = readDraft(draftOwner, labId, file);
     let text = fromWorkspace ?? '';
     let note: string | undefined;
     if (fromWorkspace === null) {
@@ -396,18 +402,41 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
     setEditorBusy(false);
   };
 
-  const saveEditor = async (text: string) => {
-    if (!editorSession || saving) return;
-    writeDraft(labId, editorSession.file, text);
+  const saveEditor = async (text: string): Promise<boolean> => {
+    if (!editorSession || saving) return false;
+    writeDraft(draftOwner, labId, editorSession.file, text);
     setSaving(true);
     const output = await runCaptured('save', saveCommands(editorSession.file, text, Math.random().toString(36).slice(2, 10)), 15000);
     const result = output === null ? null : parseSaveOutput(output);
     setSaving(false);
     setSaveMessage(result === 'saved'
-      ? `Saved ~/${editorSession.file} at ${new Date().toLocaleTimeString()}. Submit it from any folder with: submit ~/${editorSession.file}`
+      ? practice
+        ? `Saved ~/${editorSession.file} at ${new Date().toLocaleTimeString()}. Try it on the sample data with Run practice.`
+        : `Saved ~/${editorSession.file} at ${new Date().toLocaleTimeString()}. Submit it from any folder with: submit ~/${editorSession.file}`
       : result === 'failed'
         ? 'Could not save: check that the folder exists and the name is right.'
         : 'No reply from the terminal. Is a program still running there? Your draft is kept.');
+    return result === 'saved';
+  };
+
+  // Types a command into the terminal, as if the student had. An open editor is saved
+  // first, so Run practice and Submit always use what is on screen.
+  const runInTerminal = async (command: string) => {
+    if (editorSession) {
+      const text = readDraft(draftOwner, labId, editorSession.file) ?? editorSession.text;
+      if (!(await saveEditor(text))) return;
+      closeEditor();
+    }
+    sendRaw('\x15'); // clear anything half-typed on the command line
+    sendRaw(`${command}\r`);
+    commandBufferRef.current = '';
+    dispatchTrackedCommand(command);
+    termInstanceRef.current?.focus();
+  };
+
+  const submitForGrading = (file: string) => {
+    if (!window.confirm(`Submit ~/${file} for grading? This is a graded attempt. Use Run practice to try it first.`)) return;
+    void runInTerminal(`submit ~/${file}`);
   };
 
   const closeEditor = () => {
@@ -449,32 +478,32 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
         } ${className}`}
     >
       {/* Terminal Header */}
-      <div className="min-h-10 bg-slate-900 px-3 py-1.5 sm:px-4 flex items-center justify-between gap-2 border-b border-slate-800 select-none overflow-hidden">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <div className="flex shrink-0 gap-1.5">
+      <div className="@container h-10 bg-slate-900 px-2 @sm:px-4 flex items-center justify-between gap-2 border-b border-slate-800 select-none">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="hidden @sm:flex gap-1.5">
             <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
             <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
             <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
           </div>
-          <div className="flex min-w-0 items-center gap-1.5 text-xs font-mono font-bold text-slate-400 pl-1">
+          <div className="flex min-w-0 items-center gap-1.5 text-xs font-mono font-bold text-slate-400 pl-2">
             <TerminalIcon className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
-            <span className="truncate" title={resolvedTitle}>
+            <span className={`truncate ${editor ? 'hidden @4xl:inline' : ''}`} title={resolvedTitle}>
               {resolvedTitle}
             </span>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 @sm:gap-2">
           {/* Connection Badge */}
           <div className="flex shrink-0 items-center gap-1.5 text-xs font-mono font-semibold whitespace-nowrap">
             {connectionState === 'connected' && (
-              <span className="flex items-center gap-1 text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-800/40">
-                <CheckCircle2 className="w-3 h-3 shrink-0" /> Connected
+              <span className="hidden @xs:flex items-center gap-1 text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-800/40">
+                <CheckCircle2 className="w-3 h-3" aria-label="Connected" /><span className="hidden @5xl:inline">Connected</span>
               </span>
             )}
             {connectionState === 'connecting' && (
               <span className="flex items-center gap-1 text-amber-400 bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-800/40">
-                <RefreshCw className="w-3 h-3 shrink-0 animate-spin" /> Connecting PTY...
+                <RefreshCw className="w-3 h-3 animate-spin" aria-label="Connecting" /><span className="hidden @5xl:inline">Connecting...</span>
               </span>
             )}
             {(connectionState === 'disconnected' || connectionState === 'error') && (
@@ -490,19 +519,56 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
               type="button"
               onClick={() => { if (editorSession) closeEditor(); else void openEditor(editor.file); }}
               disabled={!editorSession && (editorBusy || connectionState !== 'connected')}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 px-2 py-1 text-xs font-bold text-slate-300 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-40"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 px-2 py-1 text-xs font-bold text-slate-300 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-40"
               title={editorSession
                 ? 'Back to the terminal (your draft is kept)'
                 : `Open ~/${editor.file}, the file this challenge grades, in the code editor`}
+              aria-label={editorSession ? 'Back to the terminal' : `Edit ~/${editor.file}`}
             >
               {editorSession ? (
                 <><SquareTerminal className="h-3.5 w-3.5" />Back to terminal</>
               ) : (
                 <>
                   {editorBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileCode2 className="h-3.5 w-3.5" />}
-                  Edit <span className="hidden font-mono sm:inline">{editor.file}</span>
+                  <span className="hidden @xl:inline">Edit</span> <span className="hidden font-mono @5xl:inline">{editor.file}</span>
                 </>
               )}
+            </button>
+          )}
+
+          {editor && practice && (
+            <>
+              <button
+                type="button"
+                onClick={() => { void runInTerminal('practice'); }}
+                disabled={saving || connectionState !== 'connected'}
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-700/60 px-2 py-1 text-xs font-bold text-emerald-300 transition-colors hover:bg-emerald-950/50 hover:text-emerald-200 disabled:opacity-40"
+                title={`Run ~/${editor.file} on this question's sample data the way grading does. Not graded.`}
+              >
+                <Play className="h-3.5 w-3.5" /><span className="@sm:hidden">Practice</span><span className="hidden @sm:inline">Run practice</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { void runInTerminal('practice reset'); }}
+                disabled={connectionState !== 'connected'}
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 px-2 py-1 text-xs font-bold text-slate-300 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-40"
+                title="Put the sample data back as it was. Your script is not touched."
+                aria-label="Reset sample data"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /><span className="hidden @4xl:inline">Reset sample</span>
+              </button>
+            </>
+          )}
+          {editor && (
+            <button
+              type="button"
+              onClick={() => submitForGrading(editor.file)}
+              disabled={saving || connectionState !== 'connected'}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 px-2 py-1 text-xs font-bold text-slate-300 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-40"
+              title={`Submit ~/${editor.file} for grading`}
+              aria-label={`Submit ~/${editor.file} for grading`}
+            >
+              <Send className="h-3.5 w-3.5" /><span className="hidden @2xl:inline @5xl:hidden">Submit</span><span className="hidden @5xl:inline">Submit for grading</span>
             </button>
           )}
 
@@ -542,7 +608,7 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
             </h3>
             <p className="mt-2 leading-6">
               It saves to <code className="font-mono text-slate-100">~/{editor.file}</code>, the file this challenge
-              grades, and keeps Python indentation tidy.
+              grades{editor.file.endsWith('.py') ? ', and keeps Python indentation tidy' : ''}.
             </p>
             <div className="mt-4 flex flex-wrap justify-end gap-2">
               <button type="button" onClick={() => answerOffer(false)}
@@ -567,8 +633,9 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
             saving={saving}
             saveMessage={saveMessage}
             onSave={(text) => { void saveEditor(text); }}
-            onChange={(text) => writeDraft(labId, editorSession.file, text)}
+            onChange={(text) => writeDraft(draftOwner, labId, editorSession.file, text)}
             onClose={closeEditor}
+            practice={practice}
           />
         </Suspense>
       )}
