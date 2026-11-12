@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { StuckHints } from '../../components/workspace/StuckHints';
+import { PracticeCard } from '../../components/workspace/PracticeCard';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -322,7 +323,7 @@ const SubmitBar: React.FC<{ filename: string; grading: boolean; practice?: boole
       {!grading && practice ? (
         <ol className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600 dark:text-slate-300" aria-label="How to finish this challenge">
           <li><span className="font-semibold text-slate-900 dark:text-white">1.</span> Write <code className="font-mono text-[13px]">~/{filename}</code></li>
-          <li><span className="font-semibold text-slate-900 dark:text-white">2.</span> <span className="font-semibold text-emerald-700 dark:text-emerald-300">Run practice</span> on the sample data, fix, repeat</li>
+          <li><span className="font-semibold text-slate-900 dark:text-white">2.</span> <span className="font-semibold text-emerald-700 dark:text-emerald-300">Run practice</span>, fix, repeat (never graded)</li>
           <li><span className="font-semibold text-slate-900 dark:text-white">3.</span> <span className="font-semibold">Submit for grading</span> when it works</li>
         </ol>
       ) : !grading ? (
@@ -858,6 +859,9 @@ export const LinuxSysadminLabPage: React.FC<{ workshop?: boolean; race?: boolean
                 <div className="flex-1 overflow-y-auto px-5 py-5 [scrollbar-gutter:stable]" role="tabpanel">
                   {tab === 'brief' && (
                     <>
+                      {detail.practice_available && detail.submission_filename && (
+                        <PracticeCard filename={detail.submission_filename} race={race} />
+                      )}
                       {detail.learning_objectives.length > 0 && (
                         <ul className="mb-5 space-y-1.5">
                           {detail.learning_objectives.map((objective) => (
@@ -948,6 +952,12 @@ export const LinuxSysadminLabPage: React.FC<{ workshop?: boolean; race?: boolean
                         ? 'A fresh Linux machine is starting just for you. This usually takes a few seconds.'
                         : 'Start a fresh Linux machine for this challenge. It is yours alone, and it is checked by a separate grader when you submit.'}
                     </p>
+                    {detail.practice_available && !workspaceBusy && (
+                      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-200 dark:ring-emerald-500/25">
+                        <Play className="h-3 w-3" aria-hidden="true" />
+                        Includes a practice environment: try your script before you submit
+                      </p>
+                    )}
                     <button
                       type="button"
                       disabled={workspaceBusy}

@@ -82,6 +82,15 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
   const decoderRef = useRef(new TextDecoder());
   const [editorOffer, setEditorOffer] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  // A one-time pointer to Run practice, so students notice it the first time.
+  const tipKey = `cr-practice-tip-seen:${draftOwner}`;
+  const [tipSeen, setTipSeen] = useState(() => {
+    try { return window.localStorage.getItem(tipKey) === '1'; } catch { return false; }
+  });
+  const dismissTip = () => {
+    setTipSeen(true);
+    try { window.localStorage.setItem(tipKey, '1'); } catch { /* private window: shown again next time */ }
+  };
   const [editorBusy, setEditorBusy] = useState(false);
   const [editorSession, setEditorSession] = useState<{ file: string; text: string; note?: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -545,10 +554,10 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
             <>
               <button
                 type="button"
-                onClick={() => { void runInTerminal('practice'); }}
+                onClick={() => { dismissTip(); void runInTerminal('practice'); }}
                 disabled={saving || connectionState !== 'connected'}
                 className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-700/60 px-2 py-1 text-xs font-bold text-emerald-300 transition-colors hover:bg-emerald-950/50 hover:text-emerald-200 disabled:opacity-40"
-                title={`Run ~/${editor.file} on this question's sample data the way grading does. Not graded.`}
+                title={`Run ~/${editor.file} on this challenge's practice data, the way grading does. Not graded.`}
               >
                 <Play className="h-3.5 w-3.5" /><span className="@sm:hidden">Practice</span><span className="hidden @sm:inline">Run practice</span>
               </button>
@@ -626,6 +635,19 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {practice && editor && !tipSeen && connectionState === 'connected' && !editorSession && (
+        <div role="note" className="fade-in absolute inset-x-0 top-10 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-emerald-700/40 bg-emerald-950/95 px-4 py-2 text-xs text-emerald-100">
+          <span className="flex items-center gap-2">
+            <Play className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+            <span><span className="font-semibold text-white">Run practice</span> tries ~/{editor.file} on this challenge's practice data, the way grading does. It is never graded, so use it as often as you like.</span>
+          </span>
+          <button type="button" onClick={dismissTip}
+                  className="rounded-full border border-emerald-600/60 px-3 py-0.5 font-semibold text-emerald-100 hover:bg-emerald-900">
+            Got it
+          </button>
         </div>
       )}
 
