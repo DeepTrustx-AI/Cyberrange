@@ -81,6 +81,7 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
   const captureRef = useRef<Capture | null>(null);
   const decoderRef = useRef(new TextDecoder());
   const [editorOffer, setEditorOffer] = useState(false);
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [editorBusy, setEditorBusy] = useState(false);
   const [editorSession, setEditorSession] = useState<{ file: string; text: string; note?: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -434,9 +435,13 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
     termInstanceRef.current?.focus();
   };
 
-  const submitForGrading = (file: string) => {
-    if (!window.confirm(`Submit ~/${file} for grading? This is a graded attempt. Use Run practice to try it first.`)) return;
-    void runInTerminal(`submit ~/${file}`);
+  const answerSubmit = (choice: 'submit' | 'practice' | 'cancel') => {
+    setConfirmSubmit(false);
+    if (choice === 'cancel' || !editor) {
+      termInstanceRef.current?.focus();
+      return;
+    }
+    void runInTerminal(choice === 'submit' ? `submit ~/${editor.file}` : 'practice');
   };
 
   const closeEditor = () => {
@@ -562,7 +567,7 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
           {editor && (
             <button
               type="button"
-              onClick={() => submitForGrading(editor.file)}
+              onClick={() => setConfirmSubmit(true)}
               disabled={saving || connectionState !== 'connected'}
               className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 px-2 py-1 text-xs font-bold text-slate-300 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-40"
               title={`Submit ~/${editor.file} for grading`}
@@ -618,6 +623,41 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
               <button type="button" autoFocus onClick={() => answerOffer(true)}
                       className="rounded-full bg-white px-3.5 py-1.5 font-semibold text-slate-900 hover:bg-slate-200">
                 Open in editor
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmSubmit && editor && (
+        <div
+          className="fade-in absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-4"
+          onKeyDown={(event) => { if (event.key === 'Escape') answerSubmit('cancel'); }}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="submit-confirm-title"
+               className="w-full max-w-sm rounded-2xl border border-white/10 bg-slate-900 p-5 text-sm text-slate-300 shadow-2xl">
+            <h3 id="submit-confirm-title" className="font-semibold text-white">
+              Submit <code className="font-mono">{editor.file}</code> for grading?
+            </h3>
+            <p className="mt-2 leading-6">
+              This is a graded attempt on a fresh machine with new values.
+              {practice ? ' If you have not tried it yet, Run practice first.' : ''}
+              {editorSession ? ' Your open draft is saved first.' : ''}
+            </p>
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <button type="button" onClick={() => answerSubmit('cancel')}
+                      className="rounded-full px-3.5 py-1.5 font-medium text-slate-300 hover:bg-white/5 hover:text-white">
+                Cancel
+              </button>
+              {practice && (
+                <button type="button" onClick={() => answerSubmit('practice')}
+                        className="rounded-full border border-emerald-700/60 px-3.5 py-1.5 font-medium text-emerald-300 hover:bg-emerald-950/50">
+                  Run practice first
+                </button>
+              )}
+              <button type="button" autoFocus onClick={() => answerSubmit('submit')}
+                      className="rounded-full bg-white px-3.5 py-1.5 font-semibold text-slate-900 hover:bg-slate-200">
+                Submit
               </button>
             </div>
           </div>

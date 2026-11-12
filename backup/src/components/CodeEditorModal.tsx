@@ -3,7 +3,8 @@ import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
-import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language';
+import { HighlightStyle, StreamLanguage, indentUnit, syntaxHighlighting } from '@codemirror/language';
+import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { tags } from '@lezer/highlight';
 import { python } from '@codemirror/lang-python';
 import { Info, Loader2, Save, Wand2 } from 'lucide-react';
@@ -50,6 +51,7 @@ const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
   // Tidying turns tabs into spaces, which is right for Python but breaks shell
   // here-documents (<<-EOF relies on tabs), so shell files are saved exactly as typed.
   const isPython = filename.endsWith('.py');
+  const isShell = /\.(sh|bash)$/.test(filename);
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const [cursor, setCursor] = useState({ line: 1, col: 1 });
@@ -83,7 +85,7 @@ const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
         doc: initialText,
         extensions: [
           basicSetup,
-          isPython ? python() : [],
+          isPython ? python() : isShell ? StreamLanguage.define(shell) : [],
           syntaxHighlighting(darkHighlight),
           indentUnit.of('    '),
           EditorState.tabSize.of(4),
@@ -110,7 +112,7 @@ const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
       view.destroy();
       viewRef.current = null;
     };
-  }, [initialText, isPython]);
+  }, [initialText, isPython, isShell]);
 
   const fixIndentation = () => {
     const view = viewRef.current;
@@ -130,7 +132,7 @@ const CodeEditorModal: React.FC<CodeEditorModalProps> = ({
             <div className="truncate font-mono text-[13px] font-semibold text-slate-100">~/{filename}</div>
             <div className="truncate text-[11px] text-slate-400">Save writes this file, the one the brief asks for</div>
           </div>
-          <span className="hidden shrink-0 rounded-full bg-white/5 px-2 py-0.5 text-xs text-slate-400 lg:inline">{isPython ? 'Python · 4 spaces' : 'Shell script'}</span>
+          <span className="hidden shrink-0 rounded-full bg-white/5 px-2 py-0.5 text-xs text-slate-400 lg:inline">{isPython ? 'Python · 4 spaces' : isShell ? 'Bash' : 'Plain text'}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {isPython && <button

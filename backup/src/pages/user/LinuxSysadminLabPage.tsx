@@ -923,7 +923,7 @@ export const LinuxSysadminLabPage: React.FC<{ workshop?: boolean; race?: boolean
                     height="clamp(460px, calc(100vh - 196px), 1000px)"
                     onCommand={handleTerminalCommand}
                     editor={detail.submission_filename ? { file: detail.submission_filename } : undefined}
-                    practice={!race && !workshop}
+                    practice={Boolean(detail.practice_available)}
                     draftOwner={user ? String(user.id) : undefined}
                   />
                 ) : (
@@ -962,7 +962,7 @@ export const LinuxSysadminLabPage: React.FC<{ workshop?: boolean; race?: boolean
                     </p>
                   </div>
                 )}
-                <SubmitBar filename={detail.submission_filename} grading={waitingForResult} practice={!race && !workshop} />
+                <SubmitBar filename={detail.submission_filename} grading={waitingForResult} practice={Boolean(detail.practice_available)} />
               </section>
             </div>
           )}
