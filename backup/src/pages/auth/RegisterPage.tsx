@@ -1,6 +1,6 @@
 import { apiFetch as routedApiFetch, parseApiErrorMessage } from '../../lib/api';
 import React, { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { User, Mail, Lock, ArrowLeft, Phone } from 'lucide-react';
 import { AuthShell } from '../../components/auth/AuthShell';
 import {
@@ -15,14 +15,16 @@ import {
 import { PasswordStrengthMeter, evaluatePasswordPolicy } from '../../components/PasswordStrengthMeter';
 
 export const RegisterPage: React.FC = () => {
+  const location = useLocation();
+  const verifyEmail = (location.state as { verifyEmail?: string } | null)?.verifyEmail ?? '';
 
-  const [step, setStep] = useState<'details' | 'otp'>('details');
+  const [step, setStep] = useState<'details' | 'otp'>(verifyEmail ? 'otp' : 'details');
 
   // Form inputs — kept intentionally minimal. Everything else (college,
   // department, year, roll number, etc.) is filled in later from the
   // dashboard's "Update Profile" prompt, once the account exists.
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(verifyEmail);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
 
@@ -146,12 +148,23 @@ export const RegisterPage: React.FC = () => {
     }
   };
 
-  const handleResendCode = () => {
+  const handleResendCode = async () => {
     if (isResendDisabled) return;
     setOtp(['', '', '', '', '', '']);
     setResendTimer(45);
     setIsResendDisabled(true);
+    setErrorMsg('');
     otpInputRefs[0].current?.focus();
+    try {
+      const response = await routedApiFetch('/api/v1/auth/resend-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (!response.ok) throw new Error();
+    } catch {
+      setErrorMsg('We could not send a new code. Please try again in a moment.');
+    }
   };
 
   const iconClass = 'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400';

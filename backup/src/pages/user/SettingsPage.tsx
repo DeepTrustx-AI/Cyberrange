@@ -28,7 +28,7 @@ type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 export const SettingsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const { user, apiFetch } = useAuth();
+  const { user, apiFetch, logout } = useAuth();
 
   const isSso = user?.auth_type === 'SSO';
   // An old link may still name a tab that no longer exists; those open Appearance.
@@ -67,6 +67,7 @@ export const SettingsPage: React.FC = () => {
     new_password: '',
     confirm_password: ''
   });
+  const [signOutEverywhere, setSignOutEverywhere] = useState(false);
 
   const [paymentHistory, setPaymentHistory] = useState<any[]>([]);
 
@@ -163,10 +164,15 @@ export const SettingsPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           current_password: passwordForm.current_password,
-          new_password: passwordForm.new_password
+          new_password: passwordForm.new_password,
+          sign_out_everywhere: signOutEverywhere
         })
       });
 
+      if (res.ok && signOutEverywhere) {
+        await logout();
+        return;
+      }
       if (res.ok) {
         setMessage({ type: 'success', text: 'Password changed successfully!' });
         setPasswordForm({ current_password: '', new_password: '', confirm_password: '' });
@@ -423,6 +429,17 @@ export const SettingsPage: React.FC = () => {
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 font-semibold"
                 />
               </div>
+
+              <label className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold" htmlFor="settings-sign-out-everywhere">
+                <input
+                  id="settings-sign-out-everywhere"
+                  type="checkbox"
+                  checked={signOutEverywhere}
+                  onChange={(e) => setSignOutEverywhere(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 accent-brand-600"
+                />
+                Sign out of all devices
+              </label>
 
               <button
                 type="submit"

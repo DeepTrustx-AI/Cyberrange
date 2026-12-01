@@ -156,7 +156,7 @@ interface AuthContextType {
     rememberMe?: boolean,
     portal?: 'student' | 'admin',
     otpCode?: string
-  ) => Promise<{ role: string; user?: any; status?: string; message?: string; is_first_login?: boolean }>;
+  ) => Promise<{ role: string; user?: any; status?: string; message?: string; email?: string; is_first_login?: boolean }>;
   setSessionToken: (token: string, userData?: User) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -475,7 +475,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     rememberMe: boolean = false,
     portal: 'student' | 'admin' = 'student',
     otpCode?: string
-  ): Promise<{ role: string; user: any; status?: string; message?: string; is_first_login?: boolean }> => {
+  ): Promise<{ role: string; user: any; status?: string; message?: string; email?: string; is_first_login?: boolean }> => {
     const endpoint = portal === 'admin' ? '/api/v1/auth/admin-login' : '/api/v1/auth/student-login';
     const data = await authFetch(endpoint, {
       method: 'POST',
@@ -492,6 +492,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (data.status === 'otp_required') {
       return { role: '', user: null, status: 'otp_required', message: data.message };
+    }
+    if (data.status === 'email_verification_required') {
+      return { role: '', user: null, status: data.status, message: data.message, email: data.email };
     }
     if (data.token) {
       safeSetItem(TOKEN_KEY, data.token);
