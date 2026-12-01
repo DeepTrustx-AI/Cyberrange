@@ -501,8 +501,8 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
           </div>
           <div className="flex min-w-0 items-center gap-1.5 text-xs font-mono font-bold text-slate-400 pl-2">
             <TerminalIcon className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
-            <span className={`truncate ${editor ? 'hidden @4xl:inline' : ''}`} title={resolvedTitle}>
-              {resolvedTitle}
+            <span className="truncate" title={resolvedTitle}>
+              <span className={editor ? 'hidden @4xl:inline' : undefined}>{resolvedTitle}</span>
             </span>
           </div>
         </div>
