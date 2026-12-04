@@ -15,7 +15,7 @@
  */
 
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context';
 import { ThemeProvider } from './context/ThemeContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -110,6 +110,12 @@ const NotificationCenterPage = lazy(() => import('./pages/shared/NotificationCen
 const HelpFAQPage          = lazy(() => import('./pages/shared/HelpFAQPage').then(m => ({ default: m.HelpFAQPage })));
 // Development only: the production build leaves the page out entirely.
 const MascotGallery        = import.meta.env.DEV ? lazy(() => import('./pages/dev/MascotGallery').then(m => ({ default: m.MascotGallery }))) : null;
+
+// Old grid lab address: keep bookmarks and assignment links (?assignment_id=) working.
+function GridLabLegacyRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={`/labs/ot-power-grid${search}${hash}`} replace />;
+}
 
 // ─── App ──────────────────────────────────────────────────────────────────────
 export function App() {
@@ -412,13 +418,14 @@ export function App() {
                 }
               />
               <Route
-                path="/labs/cisf-ot-grid"
+                path="/labs/ot-power-grid"
                 element={
                   <ProtectedRoute allowedRoles={['user', 'admin']}>
                     <CisfGridLabPage />
                   </ProtectedRoute>
                 }
               />
+              <Route path="/labs/cisf-ot-grid" element={<GridLabLegacyRedirect />} />
               <Route
                 path="/labs/robolab-lime/:moduleId?"
                 element={
