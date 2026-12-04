@@ -114,7 +114,7 @@ export async function authFetch(
       response.status === 401 ? 'Invalid Email or Password' : 'Unable to complete sign-in. Please try again.',
     ));
   }
-  if (data.status !== 'otp_required') {
+  if (data.status !== 'otp_required' && data.status !== 'email_verification_required') {
     if (data.success !== true) {
       throw new Error(parseApiErrorMessage(data, 'Unable to complete sign-in. Please try again in a few minutes.'));
     }
