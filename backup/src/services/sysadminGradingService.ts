@@ -20,6 +20,8 @@ export interface SysadminLabSummary {
 export interface SysadminLabDetail extends SysadminLabSummary {
   question_markdown: string;
   hints?: string[];
+  /** The workspace for this question has the `practice` command (Run practice). */
+  practice_available?: boolean;
 }
 
 export interface SysadminCriterionResult {
