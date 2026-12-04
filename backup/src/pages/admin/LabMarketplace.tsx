@@ -274,6 +274,7 @@ export const LabMarketplace: React.FC = () => {
               <option value="Cloud">Cloud</option>
               <option value="Puzzle">Puzzle</option>
               <option value="OT">OT</option>
+              <option value="Robotics">Robotics</option>
               <option value="Command Line">Command Line</option>
             </select>
           </div>

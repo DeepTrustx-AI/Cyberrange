@@ -8,6 +8,7 @@ export const LAB_ART_KINDS = [
   'lock',
   'radar',
   'industrial',
+  'robotics',
   'race',
   'checklist',
   'shield',
@@ -22,6 +23,15 @@ export type LabArtKind = (typeof LAB_ART_KINDS)[number];
 export function labArtKind(labId: string, category: string): LabArtKind {
   const id = labId.toLowerCase();
   const cat = category.toLowerCase();
+  if (
+    id.includes('robolab') ||
+    id.includes('robot') ||
+    id.includes('kavach') ||
+    cat.includes('robot') ||
+    cat.includes('kavach')
+  ) {
+    return 'robotics';
+  }
   if (id.includes('sysadmin')) return 'rack';
   if (id.includes('rail')) return 'railway';
   if (id.includes('water')) return 'water';

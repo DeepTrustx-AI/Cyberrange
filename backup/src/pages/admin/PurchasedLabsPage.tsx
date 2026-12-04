@@ -4,6 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { FlaskConical, Play } from 'lucide-react';
 import { accessDeniedReason } from '../../utils/accessDenied';
 import { AccessDeniedNotice } from '../../components/admin/AccessDeniedNotice';
+import { RoboticsBrowserNoticeDialog } from '../../components/robolab/RoboticsBrowserNoticeDialog';
+import {
+  detectRobolabBrowser,
+  hasAckedRobolabBrowserNotice,
+} from '../../components/robolab/browserCompat';
 
 interface PurchasedLabRecord {
   id: number | string;
@@ -28,6 +33,7 @@ export const PurchasedLabsPage: React.FC = () => {
   const [purchasedLabs, setPurchasedLabs] = useState<PurchasedLabRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [accessDenied, setAccessDenied] = useState<string | null>(null);
+  const [pendingRobolabPath, setPendingRobolabPath] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchPurchased = async () => {
@@ -61,6 +67,13 @@ export const PurchasedLabsPage: React.FC = () => {
       navigate('/labs/cryptography-lab/session');
     } else if (labId === 'lab1-recon' || labId === 'recon-lab') {
       navigate('/labs/lab1-recon/session');
+    } else if (labId === 'robolab-lime') {
+      const info = detectRobolabBrowser();
+      if (hasAckedRobolabBrowserNotice(info.family)) {
+        navigate('/labs/robolab-lime');
+      } else {
+        setPendingRobolabPath('/labs/robolab-lime');
+      }
     } else {
       navigate(`/labs/${labId}/session`);
     }
@@ -98,7 +111,7 @@ export const PurchasedLabsPage: React.FC = () => {
               <div className="p-5 border-b border-slate-100 dark:border-slate-800 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
-                    {lab.lab_id.includes('cloud') ? 'Cloud' : lab.lab_id.includes('ot') ? 'OT' : lab.lab_id.includes('recon') ? 'Recon' : lab.lab_id.includes('puzzle') ? 'Puzzle' : 'Linux'}
+                    {lab.lab_id.includes('robo') ? 'Robotics' : lab.lab_id.includes('cloud') ? 'Cloud' : lab.lab_id.includes('ot') ? 'OT' : lab.lab_id.includes('recon') ? 'Recon' : lab.lab_id.includes('puzzle') ? 'Puzzle' : 'Linux'}
                   </span>
                   <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                     lab.is_sysadmin_assigned
@@ -166,6 +179,17 @@ export const PurchasedLabsPage: React.FC = () => {
           ))}
         </div>
       )}
+
+      <RoboticsBrowserNoticeDialog
+        open={pendingRobolabPath !== null}
+        targetPath={pendingRobolabPath ?? '/labs/robolab-lime'}
+        onCancel={() => setPendingRobolabPath(null)}
+        onContinue={() => {
+          const dest = pendingRobolabPath ?? '/labs/robolab-lime';
+          setPendingRobolabPath(null);
+          navigate(dest);
+        }}
+      />
     </div>
   );
 };

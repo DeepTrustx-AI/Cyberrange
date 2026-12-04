@@ -511,6 +511,8 @@ One easing carries the system: `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)); 
 
 **The Mascot Has Eight Places Rule (Decision 6 Amendment).** The mascot appears only in the loader, on the sign-in form, on the grading card, on the celebration, in empty states, on the dashboard level card, on the 404 page, and (Decision 6, scoped strictly to `CisfGridLabPage`) inside the first-run tour, one-time contextual tips, the Guide (`?`) menu header, and Dispatch openers (`<= 72px`, `interactive={false}`). It never overlays the terminal and never decorates a panel just to fill space.
 
+**The Robotics Lab Placement.** `RoboticsLabPage` uses the same eighth place: the first-run tour, one-time contextual tips, the Guide (`?`) menu header, break-freeze placeholders, and Dispatch openers (`<= 72px`, `interactive={false}`). It never overlays the terminal or the 3D view.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -520,6 +522,7 @@ One easing carries the system: `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)); 
 - **Do** render every 3D object through `three/world/kit.ts` and colour it from `CLAY`, so the cube and every lab scene share one material and light.
 - **Do** show module progress with the segmented bar and lab identity with the clay illustration, the same art wherever the lab appears.
 - **Do** keep the mascot in its eight allowed places (the seven platform places plus the Decision 6 `CisfGridLabPage` tour/tips/Guide/Dispatch placement) and in the logo's tones, and let it react to real events only.
+- **Do** give `RoboticsLabPage` the same tour/tips/Guide/Dispatch placement and nothing more.
 - **Do** derive every game number from real data and show an estimate only when there is history to base it on.
 - **Do** pair every light class with its Ember partner from the same ramp and check AA contrast in both themes.
 - **Do** respect reduced motion: CSS animation, mascot loops, count-ups, confetti and the 3D motion all collapse.

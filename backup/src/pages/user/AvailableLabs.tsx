@@ -12,6 +12,11 @@ import { LabPreviewSheet, type PreviewLab } from '../../components/labs/LabPrevi
 import { ContinueRow, type RowLab } from '../../components/labs/CatalogueRows';
 import { labDifficulty, labHours, labSummary, moduleMinutes } from '../../utils/labCopy';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { RoboticsBrowserNoticeDialog } from '../../components/robolab/RoboticsBrowserNoticeDialog';
+import {
+  detectRobolabBrowser,
+  hasAckedRobolabBrowserNotice,
+} from '../../components/robolab/browserCompat';
 import {
   Search,
   Layers,
@@ -56,6 +61,7 @@ const CATEGORY_FILTERS = [
   { value: 'cloud', label: 'Cloud security' },
   { value: 'crypto', label: 'Cryptography' },
   { value: 'ot', label: 'OT & industrial' },
+  { value: 'robotics', label: 'Robotics & ROS 2' },
   { value: 'recon', label: 'Network recon' },
 ];
 
@@ -93,6 +99,19 @@ export const AvailableLabs: React.FC = () => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [rentals, setRentals] = useState<any[]>([]);
   const [rentalsLoading, setRentalsLoading] = useState(false);
+  const [pendingRobolabPath, setPendingRobolabPath] = useState<string | null>(null);
+
+  const openRoboticsLab = useCallback(
+    (targetPath: string) => {
+      const info = detectRobolabBrowser();
+      if (hasAckedRobolabBrowserNotice(info.family)) {
+        navigate(targetPath);
+        return;
+      }
+      setPendingRobolabPath(targetPath);
+    },
+    [navigate],
+  );
 
   /* ─── Fetch Labs from Backend ─────────────────────────────── */
   const fetchLabs = useCallback(async () => {
@@ -290,6 +309,7 @@ export const AvailableLabs: React.FC = () => {
     else if (id === 'vulnshop') navigate('/labs/vulnshop');
     else if (id === 'cisf-honeypot') navigate('/labs/cisf-honeypot');
     else if (id === 'cisf-ot-grid') navigate('/labs/cisf-ot-grid');
+    else if (id === 'robolab-lime') openRoboticsLab('/labs/robolab-lime');
     else if (id === 'cloud-security-lab' || id === 'cloudcorp-aws-lab' || id.includes('cloud')) navigate('/labs/cloud-security-lab/session/sess-cloud-01');
     else if (id.includes('puzzle')) navigate('/puzzle');
     else navigate(`/labs/${lab.id}/session/sess-123`);
@@ -630,7 +650,17 @@ export const AvailableLabs: React.FC = () => {
                     </div>
                   </dl>
                   {hasHours && (
-                    <button onClick={() => navigate(labPath(lab.lab_id))} className={`${primaryAction} mt-6 justify-center`}>
+                    <button
+                      onClick={() => {
+                        const dest = labPath(lab.lab_id);
+                        if (lab.lab_id.toLowerCase().replace(/[\s_-]+/g, '-') === 'robolab-lime') {
+                          openRoboticsLab(dest);
+                        } else {
+                          navigate(dest);
+                        }
+                      }}
+                      className={`${primaryAction} mt-6 justify-center`}
+                    >
                       <Play className="h-3.5 w-3.5 fill-current" />
                       Launch lab
                     </button>
@@ -663,6 +693,17 @@ export const AvailableLabs: React.FC = () => {
         lab={selectedModalLab}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+      />
+
+      <RoboticsBrowserNoticeDialog
+        open={pendingRobolabPath !== null}
+        targetPath={pendingRobolabPath ?? '/labs/robolab-lime'}
+        onCancel={() => setPendingRobolabPath(null)}
+        onContinue={() => {
+          const dest = pendingRobolabPath ?? '/labs/robolab-lime';
+          setPendingRobolabPath(null);
+          navigate(dest);
+        }}
       />
     </div>
   );
