@@ -47,11 +47,15 @@ export const LoginPage: React.FC = () => {
 
     setIsLoading(true);
     try {
-      const { role, status, is_first_login } = await login(email, password, rememberMe, 'student');
+      const { role, status, email: accountEmail, is_first_login } = await login(email, password, rememberMe, 'student');
       setIsLoading(false);
       // Institution accounts confirm an emailed code, which only their own sign-in page asks for.
       if (status === 'otp_required') {
         navigate('/admin/login', { state: { email: email.trim(), fromStudentPage: true } });
+        return;
+      }
+      if (status === 'email_verification_required') {
+        navigate('/register', { state: { verifyEmail: accountEmail || email.trim() } });
         return;
       }
       if (is_first_login) sessionStorage.setItem('cr_show_tour', '1');
