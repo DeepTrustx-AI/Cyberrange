@@ -49,6 +49,8 @@ export const AdminLoginPage: React.FC = () => {
 
       if (res && res.status === 'otp_required') {
         setOtpRequired(true);
+      } else if (res && res.status === 'email_verification_required') {
+        navigate('/register', { state: { verifyEmail: res.email || email.trim() } });
       } else {
         if (res?.is_first_login) sessionStorage.setItem('cr_show_tour', '1');
         navigate(homePathFor(res?.role));

@@ -6,10 +6,20 @@ import React, {
   useCallback,
 } from 'react';
 import { apiFetch as baseApiFetch, authFetch } from '../lib/api';
+import { LAST_USER_KEY, keepRefreshTokenInStorage, noteSignedInUser as noteSignedInSub } from './authStorage';
 
 const TOKEN_KEY = 'token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 const REFRESH_LEAD_MS = 5 * 60_000;
+
+const KEEP_REFRESH_TOKEN_IN_STORAGE =
+  typeof window !== 'undefined' && keepRefreshTokenInStorage(window.location.protocol);
+
+function storeRefreshToken(value: unknown): void {
+  if (KEEP_REFRESH_TOKEN_IN_STORAGE && typeof value === 'string' && value) {
+    safeSetItem(REFRESH_TOKEN_KEY, value);
+  }
+}
 
 function safeGetItem(key: string): string | null {
   try {
@@ -111,6 +121,14 @@ function decodeJwtExpMs(token: string | null): number | null {
     : null;
 }
 
+function noteSignedInUser(token: string | null, clearDrafts: () => void): void {
+  try {
+    noteSignedInSub(decodeJwtSub(token), localStorage, clearDrafts);
+  } catch {
+    // Storage blocked.
+  }
+}
+
 function decodeJwtSub(token: string | null): string | null {
   const payload = decodeJwtPayload(token);
   return payload && typeof payload.sub === 'string' && payload.sub ? payload.sub : null;
@@ -162,7 +180,7 @@ interface AuthContextType {
     rememberMe?: boolean,
     portal?: 'student' | 'admin',
     otpCode?: string
-  ) => Promise<{ role: string; user?: any; status?: string; message?: string; is_first_login?: boolean }>;
+  ) => Promise<{ role: string; user?: any; status?: string; message?: string; email?: string; is_first_login?: boolean }>;
   setSessionToken: (token: string, userData?: User) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -173,7 +191,12 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(() => safeGetItem(TOKEN_KEY));
+  const [token, setToken] = useState<string | null>(() => {
+    if (!KEEP_REFRESH_TOKEN_IN_STORAGE) safeRemoveItem(REFRESH_TOKEN_KEY);
+    const stored = safeGetItem(TOKEN_KEY);
+    noteSignedInUser(stored, () => clearLabLocalStorage(null));
+    return stored;
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [authorization, setAuthorization] = useState<AuthorizationInfo | null>(null);
   const tokenRef = useRef<string | null>(token);
@@ -194,7 +217,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     const task = (async () => {
       try {
-        const storedRefresh = safeGetItem(REFRESH_TOKEN_KEY);
+        const storedRefresh = KEEP_REFRESH_TOKEN_IN_STORAGE ? safeGetItem(REFRESH_TOKEN_KEY) : null;
         const body = storedRefresh ? JSON.stringify({ refresh_token: storedRefresh }) : '{}';
         const response = await baseApiFetch('/api/v1/auth/refresh', {
           method: 'POST',
@@ -223,9 +246,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return null;
         }
         safeSetItem(TOKEN_KEY, data.token);
-        if (typeof data.refresh_token === 'string' && data.refresh_token) {
-          safeSetItem(REFRESH_TOKEN_KEY, data.refresh_token);
-        }
+        storeRefreshToken(data.refresh_token);
         tokenRef.current = data.token;
         setToken(data.token);
         return data.token;
@@ -278,15 +299,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       tokenRef.current = nextToken;
       setToken(nextToken);
       if (!nextToken) {
-        clearLabLocalStorage(userIdRef.current);
         setUser(null);
         setAuthorization(null);
         return;
       }
       const prevSub = decodeJwtSub(prevToken);
       const nextSub = decodeJwtSub(nextToken);
+      noteSignedInUser(nextToken, () => clearLabLocalStorage(null));
       if (prevSub !== nextSub || userIdRef.current === null) {
-        if (prevSub !== nextSub) {
+        if (prevSub && prevSub !== nextSub) {
           clearLabLocalStorage(userIdRef.current);
         }
         setUser(null);
@@ -376,6 +397,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearLabLocalStorage(userIdRef.current);
       }
     }
+    noteSignedInUser(newToken, () => clearLabLocalStorage(null));
     safeSetItem(TOKEN_KEY, newToken);
     tokenRef.current = newToken;
     setToken(newToken);
@@ -397,6 +419,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     safeRemoveItem(TOKEN_KEY);
     safeRemoveItem(REFRESH_TOKEN_KEY);
+    safeRemoveItem(LAST_USER_KEY);
     clearLabLocalStorage(userIdRef.current);
     document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax;';
     tokenRef.current = null;
@@ -447,7 +470,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const hadSession = tokenRef.current !== null;
       safeRemoveItem(TOKEN_KEY);
       safeRemoveItem(REFRESH_TOKEN_KEY);
-      clearLabLocalStorage(userIdRef.current);
       document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax;';
       tokenRef.current = null;
       setToken(null);
@@ -481,7 +503,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     rememberMe: boolean = false,
     portal: 'student' | 'admin' = 'student',
     otpCode?: string
-  ): Promise<{ role: string; user: any; status?: string; message?: string; is_first_login?: boolean }> => {
+  ): Promise<{ role: string; user: any; status?: string; message?: string; email?: string; is_first_login?: boolean }> => {
     const endpoint = portal === 'admin' ? '/api/v1/auth/admin-login' : '/api/v1/auth/student-login';
     const data = await authFetch(endpoint, {
       method: 'POST',
@@ -499,16 +521,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (data.status === 'otp_required') {
       return { role: '', user: null, status: 'otp_required', message: data.message };
     }
+    if (data.status === 'email_verification_required') {
+      return { role: '', user: null, status: data.status, message: data.message, email: data.email };
+    }
     if (data.token) {
+      noteSignedInUser(data.token, () => clearLabLocalStorage(null));
       safeSetItem(TOKEN_KEY, data.token);
       tokenRef.current = data.token;
       setToken(data.token);
     }
-    if (typeof data.refresh_token === 'string' && data.refresh_token) {
-      safeSetItem(REFRESH_TOKEN_KEY, data.refresh_token);
-    } else {
-      safeRemoveItem(REFRESH_TOKEN_KEY);
-    }
+    safeRemoveItem(REFRESH_TOKEN_KEY);
+    storeRefreshToken(data.refresh_token);
     setUser(data.user);
     await loadAuthorization(data.token || tokenRef.current);
     return { role: data.role, user: data.user, status: 'success', is_first_login: !!data.is_first_login };
