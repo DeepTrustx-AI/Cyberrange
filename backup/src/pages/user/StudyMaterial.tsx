@@ -1,4 +1,5 @@
 import { apiFetch as routedApiFetch } from '../../lib/api';
+import { useAuth } from '../../context';
 import { requestConfirmation } from '../../lib/feedback';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -14,6 +15,7 @@ interface NoteItem {
   lastUpdated: string;
   pdfUrl?: string;
   content: string[];
+  canDelete?: boolean;
 }
 
 export const StudyMaterial: React.FC = () => {
@@ -24,7 +26,8 @@ export const StudyMaterial: React.FC = () => {
   const [activeNote, setActiveNote] = useState<NoteItem | null>(null);
 
   // Admin Upload State
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { user } = useAuth();
+  const isAdmin = ['admin', 'system_admin', 'super_admin'].includes((user?.role || '').toLowerCase());
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -38,22 +41,6 @@ export const StudyMaterial: React.FC = () => {
   const [pdfFile, setPdfFile] = useState<File | null>(null);
 
   useEffect(() => {
-    // Check if logged in user is admin
-    try {
-      const userStr = localStorage.getItem('user');
-      const roleStr = localStorage.getItem('role');
-      if (roleStr === 'admin') {
-        setIsAdmin(true);
-      } else if (userStr) {
-        const u = JSON.parse(userStr);
-        if (u.role?.toLowerCase() === 'admin') {
-          setIsAdmin(true);
-        }
-      }
-    } catch {
-      // Non-critical check fallback
-    }
-
     fetchMaterials();
   }, []);
 
@@ -248,7 +235,7 @@ export const StudyMaterial: React.FC = () => {
                     }`}>
                       {item.difficulty}
                     </span>
-                    {isAdmin && (
+                    {isAdmin && item.canDelete && (
                       <button
                         onClick={() => handleDeleteMaterial(item.id)}
                         className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"

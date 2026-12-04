@@ -1,4 +1,4 @@
-import { apiFetch as routedApiFetch, isUnconfiguredOrgName } from '../../lib/api';
+import { apiFetch as routedApiFetch, isUnconfiguredOrgName, parseApiErrorMessage } from '../../lib/api';
 import React, { useState, useEffect } from 'react';
 import {
   User as UserIcon,
@@ -220,7 +220,8 @@ export const AdminProfilePage: React.FC = () => {
         setMessage({ type: 'success', text: 'Profile updated successfully!' });
         setEditing(false);
       } else {
-        throw new Error('Failed to save changes.');
+        const body = await res.json().catch(() => null);
+        throw new Error(parseApiErrorMessage(body, 'Failed to save changes.'));
       }
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Error saving changes.' });
