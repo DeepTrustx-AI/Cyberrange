@@ -1,0 +1,68 @@
+{
+  "configById": {
+    "3D!robot": {
+      "followTf": "base_footprint",
+      "followMode": "follow-position",
+      "cameraState": {
+        "perspective": true,
+        "distance": 3.4,
+        "phi": 42,
+        "thetaOffset": 25,
+        "targetOffset": [0, 0, 0],
+        "target": [0, 0, 0],
+        "targetOrientation": [0, 0, 0, 1],
+        "fovy": 45,
+        "near": 0.05,
+        "far": 200
+      },
+      "scene": {
+        "enableStats": false,
+        "backgroundColor": "#15171c",
+        "meshUpAxis": "z_up",
+        "ignoreColladaUpAxis": true,
+        "transforms": { "showLabel": false, "axisScale": 0.0, "lineWidth": 0.0 }
+      },
+      "layers": {
+        "grid": {
+          "layerId": "foxglove.Grid",
+          "visible": true,
+          "frameId": "map",
+          "size": 10,
+          "divisions": 20,
+          "color": "#2a2f3a",
+          "lineWidth": 1
+        },
+        "robot": {
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "topic": "/robot_description",
+          "visible": true,
+          "displayMode": "visual",
+          "fallbackColor": "#e8e8e8",
+          "order": 2
+        }
+      },
+      "topics": {
+        "/map": { "visible": true, "colorMode": "map", "alpha": 0.9 },
+        "/global_costmap/costmap": { "visible": true, "colorMode": "costmap", "alpha": 0.3 },
+        "/scan": { "visible": true, "pointSize": 5, "colorMode": "flat", "flatColor": "#ff4d6d" },
+        "/plan": { "visible": true, "type": "line", "lineWidth": 0.05, "gradient": ["#00e5ff", "#00e5ff"] },
+        "/patrol/markers": { "visible": true },
+        "/world/markers": { "visible": true }
+      }
+    },
+    "RawMessages!status": {
+      "topicPath": "/robolab/check_status",
+      "expansion": "all"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "first": "3D!robot",
+    "second": "RawMessages!status",
+    "direction": "column",
+    "splitPercentage": 80
+  }
+}
