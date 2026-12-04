@@ -23,7 +23,8 @@ export default defineConfig({
         '**/*.db*',
         '**/*.log',
         '**/scratch/**',
-        '**/.system_generated/**'
+        '**/.system_generated/**',
+        '**/public/robolab-viewer/**'
       ]
     },
     proxy: {
