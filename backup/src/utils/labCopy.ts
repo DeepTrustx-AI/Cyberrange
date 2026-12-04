@@ -11,6 +11,7 @@ const SUMMARIES: Record<string, string> = {
   'ot-railroad-north': "Probe a railway's PLCs over Modbus, tamper with signals and switches, then trace it in the logs.",
   'ot-water-treatment': "Scan a water plant's Modbus coils, check the chemical dosing setpoints and defend the PLCs.",
   'cisf-ot-grid': 'Investigate a blinded 220/132/33 kV substation over live IEC 60870-5-104 traffic, remove the replay implant, enforce OT zone containment, restore power safely, and ship Zeek detections.',
+  'robolab-lime': 'Bring Kavach-3 online in Gazebo Harmonic and ROS 2 Jazzy: tune physics, bridge sensors, map and patrol with Nav2, detect objects with YOLOX, plan MoveIt 2 pick-and-place, and run behaviour-tree autonomy.',
   'puzzle-lab': 'Twenty levels of permissions, setuid, sudoers, user and systemd puzzles on a live system.',
 };
 
@@ -157,6 +158,18 @@ const MODULE_MINUTES: Record<string, Record<string, number>> = {
     'cisf-ot-grid_m09': 70,
     'cisf-ot-grid_m10': 65,
   },
+  'robolab-lime': {
+    'robolab-lime_s1': 35,
+    'robolab-lime_s2': 45,
+    'robolab-lime_s3': 45,
+    'robolab-lime_s4': 50,
+    'robolab-lime_s5': 65,
+    'robolab-lime_a1': 45,
+    'robolab-lime_a2': 45,
+    'robolab-lime_a3': 60,
+    'robolab-lime_a4': 55,
+    'robolab-lime_a5': 65,
+  },
   'puzzle-lab': {
     'puzzle-lab_module1': 15,
     'puzzle-lab_module2': 15,
@@ -216,6 +229,7 @@ const MODULE_MINUTES: Record<string, Record<string, number>> = {
 const DIFFICULTY: Record<string, string> = {
   'race-conditions-lab': 'advanced',
   'cisf-ot-grid': 'advanced',
+  'robolab-lime': 'intermediate',
 };
 
 export function moduleMinutes(labId: string, moduleId: string, fallback: number) {

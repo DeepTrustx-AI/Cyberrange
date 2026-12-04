@@ -1,0 +1,544 @@
+.robolab-shell {
+  --rl-canvas: oklch(0.964 0.008 82);
+  --rl-card: #ffffff;
+  --rl-card-border: oklch(0.905 0.012 78);
+  --rl-card-shadow:
+    0 1px 2px rgba(42, 35, 28, 0.05),
+    0 8px 22px -12px rgba(42, 35, 28, 0.1);
+  --rl-bg: var(--rl-canvas);
+  --rl-surface: var(--rl-card);
+  --rl-surface-sunken: var(--surface-sunken);
+  --rl-line: var(--rl-card-border);
+  --rl-ink: var(--ink);
+  --rl-ink-muted: var(--ink-muted);
+  --rl-accent-soft: var(--color-brand-100);
+  --rl-accent-line: var(--color-brand-200);
+  --rl-accent-ink: var(--color-brand-800);
+  --rl-chrome: #191716;
+  --rl-chrome-line: #2b2724;
+  --rl-stage-bg: #15151a;
+  --rl-terminal-bg: #11100f;
+  --rl-terminal-chrome: var(--rl-chrome);
+  --rl-terminal-line: var(--rl-chrome-line);
+  --rl-ease-flip: cubic-bezier(0.25, 1, 0.5, 1);
+  --rl-ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--rl-canvas);
+  color: var(--rl-ink);
+}
+
+.dark .robolab-shell {
+  --rl-canvas: oklch(0.155 0.011 58);
+  --rl-card: oklch(0.215 0.012 58);
+  --rl-card-border: oklch(0.295 0.014 58);
+  --rl-card-shadow:
+    0 1px 0 inset rgba(255, 244, 232, 0.05),
+    0 10px 26px -14px rgba(0, 0, 0, 0.45);
+  --rl-bg: var(--rl-canvas);
+  --rl-accent-soft: color-mix(in oklch, var(--color-brand-600) 20%, var(--color-slate-900));
+  --rl-accent-line: color-mix(in oklch, var(--color-brand-500) 40%, var(--color-slate-700));
+  --rl-accent-ink: var(--color-brand-200);
+}
+
+.robolab-flip-grid {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.robolab-grid-slot {
+  contain: layout style;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: var(--rl-card-shadow);
+}
+
+.robolab-scroll-well {
+  contain: layout style paint;
+}
+
+.robolab-deferred-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 72px;
+}
+
+@supports not (content-visibility: auto) {
+  .robolab-deferred-row {
+    contain: layout style paint;
+  }
+}
+
+.robolab-cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #120f0d;
+  background-image:
+    radial-gradient(rgba(246, 241, 233, 0.06) 1px, transparent 1px),
+    radial-gradient(56% 48% at 14% 12%, rgba(246, 198, 166, 0.14), transparent 72%),
+    radial-gradient(52% 46% at 88% 86%, rgba(155, 227, 200, 0.11), transparent 72%),
+    radial-gradient(ellipse 80% 70% at 50% 40%, #221d18 0%, #14110e 60%, #0d0b09 100%);
+  background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+  color: #f6f1e9;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.robolab-cinema-panel {
+  animation: robolab-stage-fade 220ms var(--rl-ease-cinema) both;
+}
+
+@keyframes robolab-stage-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.robolab-plinth {
+  background-image: radial-gradient(ellipse 68% 42% at 50% 78%, rgba(246, 198, 166, 0.18), transparent 72%);
+}
+
+.robolab-tour-scrim {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 840;
+  pointer-events: none;
+}
+
+.robolab-tour-glow {
+  position: fixed;
+  z-index: 845;
+  pointer-events: none;
+  border: 2px solid var(--color-brand-300);
+  box-shadow:
+    0 0 0 4px oklch(0.82 0.07 55 / 0.28),
+    0 10px 28px -8px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 280ms var(--rl-ease-cinema),
+    opacity 200ms ease-out;
+}
+
+.robolab-tour-popover {
+  position: fixed;
+  inset: auto;
+  left: 0;
+  top: 0;
+  height: fit-content;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  color: inherit;
+  z-index: 860;
+  width: min(360px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  transition:
+    transform 280ms var(--rl-ease-cinema),
+    opacity 200ms ease-out;
+}
+
+.robolab-tour-popover::backdrop {
+  background: transparent;
+}
+
+.robolab-lb-guide-popover {
+  position: fixed;
+  inset: auto;
+  left: 0;
+  top: 0;
+  height: fit-content;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  color: inherit;
+  z-index: 870;
+  width: min(352px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: var(--rl-ease-cinema);
+  transition-behavior: allow-discrete;
+}
+
+.robolab-lb-guide-popover:popover-open {
+  opacity: 1;
+}
+
+@starting-style {
+  .robolab-lb-guide-popover:popover-open {
+    opacity: 0;
+  }
+}
+
+.robolab-lb-guide-popover::backdrop {
+  background: transparent;
+}
+
+.robolab-lb-prompt {
+  animation: robolab-stage-fade 220ms var(--rl-ease-cinema) both;
+}
+
+.robolab-tour-card {
+  position: relative;
+  overflow: visible;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xl);
+  padding: 20px 20px 18px;
+}
+
+.robolab-tour-mascot-badge {
+  pointer-events: none;
+}
+
+.robolab-tour-glide-clone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 950;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .robolab-tour-popover {
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: 12px !important;
+    transform: none !important;
+    width: auto;
+  }
+}
+
+.robolab-switcher-trigger {
+  anchor-name: --robolab-switcher-anchor;
+  position: relative;
+}
+
+.robolab-layout-trigger {
+  anchor-name: --robolab-layout-anchor;
+  position: relative;
+}
+
+.robolab-help-trigger {
+  anchor-name: --robolab-help-anchor;
+  position: relative;
+}
+
+.robolab-help-beacon::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-brand-500);
+  pointer-events: none;
+  animation: robolab-beacon-pulse 800ms ease-out 3;
+}
+
+@keyframes robolab-beacon-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+.robolab-help-arrival {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 920;
+  border-radius: 9999px;
+  background: var(--color-slate-900);
+  color: var(--color-white);
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: robolab-arrival-fade 220ms var(--ease-out-expo) both;
+}
+
+@keyframes robolab-arrival-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dark .robolab-help-arrival {
+  background: var(--color-brand-500);
+  color: var(--color-slate-950);
+}
+
+.robolab-switcher-popover,
+.robolab-layout-popover,
+.robolab-help-popover {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xl);
+  max-height: min(78vh, 620px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition:
+    opacity 180ms var(--ease-out-expo),
+    transform 180ms var(--ease-out-expo),
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+}
+
+.robolab-switcher-popover {
+  width: min(368px, calc(100vw - 24px));
+}
+
+.robolab-layout-popover {
+  width: min(336px, calc(100vw - 24px));
+}
+
+.robolab-help-popover {
+  width: min(332px, calc(100vw - 24px));
+}
+
+.robolab-switcher-popover:not(:popover-open),
+.robolab-layout-popover:not(:popover-open),
+.robolab-help-popover:not(:popover-open) {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+}
+
+@starting-style {
+  .robolab-switcher-popover:popover-open,
+  .robolab-layout-popover:popover-open,
+  .robolab-help-popover:popover-open {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@supports (position-area: block-end) {
+  .robolab-switcher-popover {
+    position-anchor: --robolab-switcher-anchor;
+    inset: auto;
+    margin: 0;
+    margin-block-start: 8px;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  .robolab-layout-popover {
+    position-anchor: --robolab-layout-anchor;
+    inset: auto;
+    margin: 0;
+    margin-block-start: 8px;
+    position-area: block-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  .robolab-help-popover {
+    position-anchor: --robolab-help-anchor;
+    inset: auto;
+    margin: 0;
+    margin-block-start: 8px;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .robolab-switcher-popover {
+    position: fixed;
+    top: 62px;
+    left: 16px;
+    right: auto;
+    bottom: auto;
+    margin: 0;
+  }
+
+  .robolab-layout-popover {
+    position: fixed;
+    top: 62px;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    margin-inline: auto;
+    margin-block: 0;
+  }
+
+  .robolab-help-popover {
+    position: fixed;
+    top: 62px;
+    right: 16px;
+    left: auto;
+    bottom: auto;
+    margin: 0;
+  }
+}
+
+.robolab-glossary-dialog {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-2xl);
+  width: min(760px, calc(100vw - 28px));
+  max-height: min(84vh, 720px);
+  margin: auto;
+  overflow: hidden;
+}
+
+.robolab-glossary-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.robolab-glossary-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.robolab-glossary-dialog::backdrop {
+  background: rgba(16, 13, 11, 0.56);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.robolab-browser-dialog {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-2xl);
+  width: min(472px, calc(100vw - 28px));
+  max-height: min(86vh, 640px);
+  margin: auto;
+  overflow: hidden;
+  transition:
+    opacity 180ms var(--ease-out-expo),
+    transform 180ms var(--ease-out-expo),
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+}
+
+.robolab-browser-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.robolab-browser-dialog:not([open]) {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.97);
+}
+
+@starting-style {
+  .robolab-browser-dialog[open] {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+}
+
+.robolab-browser-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.robolab-browser-dialog::backdrop {
+  background: rgba(16, 13, 11, 0.56);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.robolab-glossary-highlight {
+  animation: robolab-term-flash 1.6s var(--ease-out-expo) both;
+}
+
+@keyframes robolab-term-flash {
+  0% {
+    background-color: var(--color-brand-200);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.dark .robolab-glossary-highlight {
+  animation: robolab-term-flash-dark 1.6s var(--ease-out-expo) both;
+}
+
+@keyframes robolab-term-flash-dark {
+  0% {
+    background-color: color-mix(in oklch, var(--color-brand-500) 32%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.robolab-dock-card {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robolab-cinema-panel,
+  .robolab-tour-glow,
+  .robolab-tour-popover,
+  .robolab-lb-prompt,
+  .robolab-help-beacon::after,
+  .robolab-glossary-highlight,
+  .robolab-switcher-popover,
+  .robolab-layout-popover,
+  .robolab-help-popover,
+  .robolab-browser-dialog {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .robolab-lb-guide-popover {
+    transition-property: opacity, display, overlay;
+    transition-duration: 100ms;
+  }
+}
+
+.lite .robolab-cinema-panel,
+.lite .robolab-tour-glow,
+.lite .robolab-tour-popover,
+.lite .robolab-lb-guide-popover,
+.lite .robolab-lb-prompt,
+.lite .robolab-help-beacon::after,
+.lite .robolab-glossary-highlight,
+.lite .robolab-switcher-popover,
+.lite .robolab-layout-popover,
+.lite .robolab-help-popover,
+.lite .robolab-browser-dialog {
+  animation: none !important;
+  transition: none !important;
+}

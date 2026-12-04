@@ -1,4 +1,5 @@
 import {
+  Bot,
   ClipboardCheck,
   Cloud,
   FlaskConical,
@@ -26,6 +27,7 @@ const CATEGORIES: Record<string, CategoryMeta> = {
   cryptography: { label: 'Cryptography', icon: KeyRound },
   compliance: { label: 'Compliance', icon: ClipboardCheck },
   puzzle: { label: 'Puzzle', icon: Puzzle },
+  robotics: { label: 'Robotics', icon: Bot },
   ot: { label: 'OT / ICS', icon: Workflow },
   security: { label: 'Security', icon: ShieldHalf },
 };

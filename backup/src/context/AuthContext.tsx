@@ -49,6 +49,11 @@ function clearLabLocalStorage(userId?: number | null): void {
         k.startsWith('cg-layout-') ||
         k.startsWith('cg-tour-') ||
         k.startsWith('cg-story-') ||
+        k.startsWith('robolab_session_draft') ||
+        k.startsWith('robolab_lichtblick_intro_seen_v1:') ||
+        k === 'cr_robolab_browser_notice_v1' ||
+        k === 'fox.workspace' ||
+        k === 'studio.app-configuration.colorScheme' ||
         (userPrefix ? k.startsWith(userPrefix) : k.startsWith('cg_u'))
       ) {
         keysToDelete.push(k);
@@ -70,6 +75,7 @@ function clearLabLocalStorage(userId?: number | null): void {
         k.startsWith('cisf_grid_') ||
         k.startsWith('cg_anon_') ||
         k.startsWith('cr-editor-draft:') ||
+        k.startsWith('robolab_session_draft') ||
         (userPrefix ? k.startsWith(userPrefix) : k.startsWith('cg_u'))
       ) {
         sessionKeys.push(k);

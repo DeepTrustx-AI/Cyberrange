@@ -64,6 +64,10 @@ export const LAB_SKILLS: Record<string, LabSkills> = {
     roles: ['Operational Technology (OT) Cybersecurity Engineering', 'Incident Response', 'Defensive Cybersecurity'],
     skills: ['IEC 60870-5-104', 'SCADA replay forensics', 'OT firewall segmentation', 'Cold-load restoration', 'Zeek detection engineering'],
   },
+  'robolab-lime': {
+    roles: ['Robotics & Autonomous Systems Engineering', 'Operational Technology (OT) Cybersecurity Engineering'],
+    skills: ['ROS 2 Foundations', 'Perception & Sensors', 'SLAM & Nav2', 'Mission Autonomy', 'Manipulation'],
+  },
 };
 
 export interface LabProgress {

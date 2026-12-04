@@ -155,6 +155,28 @@ function Industrial() {
   );
 }
 
+function Robotics() {
+  return (
+    <>
+      <Plinth size={70} color={C.cream} />
+      <ellipse cx={-2} cy={-4} rx={34} ry={17} fill="none" stroke={shade(C.mint, 0.28)} strokeWidth={1.4} />
+      <path d="M-2,-4 L30,-10 A34,17 0 0 1 18,9 Z" fill={C.mint} opacity={0.42} />
+      <Box x={14} y={10} z={5} w={10} d={10} h={10} color={C.butter} />
+      <Box x={-18} y={-14} z={9} w={26} d={24} h={11} color={C.white} />
+      <FrontPanel x={-14} y={10} z={11} w={18} h={7} color={C.ink} />
+      <FrontLine x={-11} y={10} z={14.5} length={4} color={C.sky} width={2.2} />
+      <FrontLine x={-2} y={10} z={14.5} length={4} color={C.sky} width={2.2} />
+      <Box x={-16} y={-12} z={22} w={22} d={20} h={5} color={C.cream} />
+      <Cylinder x={-5} y={2} z={27} r={5.5} h={8} color={C.ink} />
+      <ellipse cx={-6} cy={-35} rx={6.5} ry={3.2} fill="none" stroke={C.mint} strokeWidth={1.8} />
+      <path d="M-9,-32 L-16,-54 L4,-60 L15,-48" fill="none" stroke={C.peach} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={-16} cy={-54} r={3.5} fill={C.ink} />
+      <circle cx={4} cy={-60} r={3.2} fill={C.ink} />
+      <path d="M15,-48 L22,-52 M15,-48 L21,-42" stroke={C.ink} strokeWidth={2.5} strokeLinecap="round" />
+    </>
+  );
+}
+
 function Race() {
   return (
     <>
@@ -232,6 +254,7 @@ const SCENES: Record<LabArtKind, () => ReactNode> = {
   lock: Lock,
   radar: Radar,
   industrial: Industrial,
+  robotics: Robotics,
   race: Race,
   checklist: Checklist,
   shield: Shield,

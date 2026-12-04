@@ -20,6 +20,7 @@ const CLIPS = Object.fromEntries(
 );
 
 const FAMILY_TINTS: Record<string, string> = {
+  robotics: 'from-[#DDF6EC] to-[#FFF6EE] dark:from-[#1B4237] dark:to-[#2B2018]',
   linux: 'from-[#FFE9DA] to-[#FFF6EE] dark:from-[#5A3420] dark:to-[#2E2019]',
   cloud: 'from-[#DDF6EC] to-[#F2FBF7] dark:from-[#17493A] dark:to-[#1A2722]',
   crypto: 'from-[#FFF3C9] to-[#FFFAEA] dark:from-[#55451A] dark:to-[#2C271B]',

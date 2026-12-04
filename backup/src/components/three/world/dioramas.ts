@@ -290,6 +290,184 @@ function industrial(b: Build) {
   });
 }
 
+function robotics(b: Build) {
+  plinth(b, CLAY.cream);
+
+  const ringCx = -0.18;
+  const ringCz = 0.04;
+  [1.34, 0.88].forEach((r, idx) => {
+    const ring = mesh(
+      new TorusGeometry(r, idx === 0 ? 0.026 : 0.018, 12, 80),
+      idx === 0 ? '#7FCDB0' : '#B5E6D3',
+      0.55,
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(ringCx, PT + 0.018, ringCz);
+    ring.castShadow = false;
+    b.add(ring);
+  });
+
+  const sweep = new Mesh(
+    new CircleGeometry(1.32, 40, 0, 0.62),
+    new MeshStandardMaterial({
+      color: CLAY.mint,
+      transparent: true,
+      opacity: b.dark ? 0.34 : 0.4,
+      side: DoubleSide,
+      depthWrite: false,
+    }),
+  );
+  sweep.rotation.x = -Math.PI / 2;
+  sweep.position.set(ringCx, PT + 0.014, ringCz);
+  b.add(sweep);
+
+  const rover = new Group();
+  rover.position.set(-0.28, PT, 0.04);
+  rover.rotation.y = 0.24;
+
+  [-0.68, 0.68].forEach((wx) => {
+    const tire = mesh(new CylinderGeometry(0.34, 0.34, 0.24, 40), CLAY.ink, 0.64);
+    tire.rotation.z = Math.PI / 2;
+    tire.position.set(wx, 0.34, 0.08);
+    const rim = mesh(new CylinderGeometry(0.2, 0.2, 0.265, 32), CLAY.peach, 0.45);
+    rim.rotation.z = Math.PI / 2;
+    rim.position.set(wx, 0.34, 0.08);
+    const hub = mesh(new CylinderGeometry(0.085, 0.085, 0.285, 24), CLAY.cream, 0.4);
+    hub.rotation.z = Math.PI / 2;
+    hub.position.set(wx, 0.34, 0.08);
+    rover.add(tire, rim, hub);
+  });
+
+  const caster = mesh(new SphereGeometry(0.12, 20, 14), CLAY.ink, 0.6);
+  caster.position.set(0, 0.12, -0.52);
+  rover.add(caster);
+
+  rover.add(block(1.18, 0.38, 1.32, CLAY.white, 0, 0.18, 0, 0.14));
+  rover.add(block(1.22, 0.1, 0.72, CLAY.mint, 0, 0.35, -0.12, 0.04));
+
+  rover.add(block(0.84, 0.22, 0.12, CLAY.ink, 0, 0.27, 0.64, 0.06));
+  [-0.24, 0.24].forEach((lx) => {
+    const lens = mesh(new CylinderGeometry(0.065, 0.065, 0.05, 24), CLAY.sky, 0.22);
+    lens.rotation.x = Math.PI / 2;
+    lens.position.set(lx, 0.38, 0.7);
+    glow(lens, '#74C7F5', 0.85);
+    rover.add(lens);
+  });
+  const statusLed = mesh(new SphereGeometry(0.042, 16, 12), CLAY.mint, 0.2);
+  statusLed.position.set(0, 0.38, 0.705);
+  const statusGlow = glow(statusLed, '#4FD39E', 0.8);
+  rover.add(statusLed);
+
+  ([-0.42, 0.42] as const).forEach((sx) => {
+    ([-0.46, 0.46] as const).forEach((sz) => {
+      rover.add(cylinder(0.046, 0.22, CLAY.ink, sx, 0.55, sz));
+    });
+  });
+
+  rover.add(block(1.06, 0.14, 1.18, '#EFE7DB', 0, 0.76, -0.02, 0.07));
+  rover.add(block(0.56, 0.12, 0.26, CLAY.sky, 0, 0.89, -0.42, 0.05));
+
+  rover.add(cylinder(0.26, 0.1, CLAY.ink, 0, 0.9, 0.26));
+  const lidarHead = new Group();
+  lidarHead.position.set(0, 1.0, 0.26);
+  lidarHead.add(cylinder(0.28, 0.19, CLAY.ink, 0, 0, 0));
+  lidarHead.add(cylinder(0.23, 0.05, CLAY.cream, 0, 0.18, 0));
+  const lidarBand = mesh(new TorusGeometry(0.285, 0.025, 12, 48), CLAY.mint, 0.25);
+  lidarBand.rotation.x = Math.PI / 2;
+  lidarBand.position.y = 0.095;
+  glow(lidarBand, '#5FD3A8', 0.9);
+  const lidarPip = mesh(new SphereGeometry(0.05, 16, 12), CLAY.peach, 0.25);
+  lidarPip.position.set(0, 0.095, 0.285);
+  glow(lidarPip, '#FF9D6C', 0.85);
+  lidarHead.add(lidarBand, lidarPip);
+  rover.add(lidarHead);
+
+  rover.add(cylinder(0.22, 0.14, CLAY.ink, 0, 0.9, -0.24));
+  const armYaw = new Group();
+  armYaw.position.set(0, 1.04, -0.24);
+  armYaw.rotation.y = 1.28;
+  armYaw.add(cylinder(0.18, 0.12, CLAY.peach, 0, 0, 0));
+
+  const shoulderPivot = new Group();
+  shoulderPivot.position.set(0, 0.16, 0);
+  const shoulderJoint = mesh(new CylinderGeometry(0.12, 0.12, 0.28, 24), CLAY.ink, 0.5);
+  shoulderJoint.rotation.z = Math.PI / 2;
+  const shoulderCap = mesh(new CylinderGeometry(0.072, 0.072, 0.3, 20), CLAY.butter, 0.4);
+  shoulderCap.rotation.z = Math.PI / 2;
+  const upperArm = mesh(new RoundedBoxGeometry(0.18, 0.82, 0.18, 4, 0.07), CLAY.peach, 0.52);
+  upperArm.position.set(0, 0.41, 0);
+  shoulderPivot.add(shoulderJoint, shoulderCap, upperArm);
+
+  const elbowPivot = new Group();
+  elbowPivot.position.set(0, 0.82, 0);
+  const elbowJoint = mesh(new CylinderGeometry(0.105, 0.105, 0.24, 24), CLAY.ink, 0.5);
+  elbowJoint.rotation.z = Math.PI / 2;
+  const elbowCap = mesh(new CylinderGeometry(0.062, 0.062, 0.26, 20), CLAY.mint, 0.4);
+  elbowCap.rotation.z = Math.PI / 2;
+  const forearm = mesh(new RoundedBoxGeometry(0.15, 0.68, 0.15, 4, 0.06), CLAY.cream, 0.52);
+  forearm.position.set(0, 0.34, 0);
+  elbowPivot.add(elbowJoint, elbowCap, forearm);
+
+  const wristPivot = new Group();
+  wristPivot.position.set(0, 0.68, 0);
+  const wristJoint = mesh(new CylinderGeometry(0.088, 0.088, 0.2, 20), CLAY.ink, 0.5);
+  wristJoint.rotation.z = Math.PI / 2;
+  wristPivot.add(wristJoint, cylinder(0.08, 0.11, CLAY.peach, 0, 0.02, 0));
+  const crossbar = block(0.32, 0.08, 0.11, CLAY.ink, 0, 0.13, 0, 0.03);
+  crossbar.castShadow = false;
+  wristPivot.add(crossbar);
+
+  const leftFinger = new Group();
+  const lfBody = block(0.065, 0.24, 0.09, CLAY.ink, 0, 0.2, 0, 0.025);
+  const lfPad = block(0.025, 0.16, 0.075, CLAY.mint, 0.03, 0.24, 0, 0.01);
+  lfBody.castShadow = false;
+  lfPad.castShadow = false;
+  leftFinger.add(lfBody, lfPad);
+
+  const rightFinger = new Group();
+  const rfBody = block(0.065, 0.24, 0.09, CLAY.ink, 0, 0.2, 0, 0.025);
+  const rfPad = block(0.025, 0.16, 0.075, CLAY.mint, -0.03, 0.24, 0, 0.01);
+  rfBody.castShadow = false;
+  rfPad.castShadow = false;
+  rightFinger.add(rfBody, rfPad);
+  wristPivot.add(leftFinger, rightFinger);
+
+  elbowPivot.add(wristPivot);
+  shoulderPivot.add(elbowPivot);
+  armYaw.add(shoulderPivot);
+  rover.add(armYaw);
+  b.add(rover);
+
+  const wpX = 1.04;
+  const wpZ = 0.08;
+  const wpH = 0.44;
+  const waypoint = block(0.44, wpH, 0.44, CLAY.butter, wpX, PT, wpZ, 0.1);
+  const waypointGlow = glow(waypoint, '#FFC94D', 0.08);
+  const wpAngle = Math.atan2(-(wpZ - ringCz), wpX - ringCx);
+  b.add(waypoint);
+
+  b.on((t) => {
+    const angle = -t * TURN - 0.12;
+    sweep.rotation.z = angle;
+    lidarHead.rotation.y = angle - 0.24;
+
+    const beamAngle = angle + 0.62;
+    const lag = (((wpAngle - beamAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const ping = Math.max(0, 1 - lag / 0.9);
+    waypointGlow.emissiveIntensity = 0.08 + ping * 0.55;
+
+    shoulderPivot.rotation.x = -0.34;
+    elbowPivot.rotation.x = 1.38;
+    wristPivot.rotation.x = 0.96;
+
+    const grip = 0.1;
+    leftFinger.position.x = -grip;
+    rightFinger.position.x = grip;
+
+    statusGlow.emissiveIntensity = 0.55 + 0.4 * (0.5 + 0.5 * wave(t, TURN * 2));
+  });
+}
+
 function race(b: Build) {
   plinth(b, CLAY.cream);
   b.add(block(3.6, 0.1, 1.0, '#E9DFD0', 0, PT, -0.65, 0.04));
@@ -434,7 +612,7 @@ function flag(b: Build) {
 }
 
 const BUILDERS: Record<LabArtKind, (b: Build) => void> = {
-  server, rack, railway, water, cloud, lock, radar, industrial, race, checklist, shield, puzzle, blocks, flag,
+  server, rack, railway, water, cloud, lock, radar, industrial, robotics, race, checklist, shield, puzzle, blocks, flag,
 };
 
 export function buildDiorama(kind: LabArtKind, dark: boolean): Diorama {
