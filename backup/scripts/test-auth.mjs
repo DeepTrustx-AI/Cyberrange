@@ -77,6 +77,12 @@ test('OTP-required success is returned without treating it as a failed login', a
   assert.deepEqual(await authFetch('/api/v1/auth/admin-login'), payload);
 });
 
+test('an account waiting for its email code is sent to the code step, not shown an error', async (t) => {
+  const payload = { status: 'email_verification_required', message: 'Enter the code.', email: 'late@gmail.com' };
+  respond(t, JSON.stringify(payload));
+  assert.deepEqual(await authFetch('/api/v1/auth/student-login'), payload);
+});
+
 for (const payload of [
   {},
   { success: true },

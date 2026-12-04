@@ -54,21 +54,23 @@ export function parseSaveOutput(output: string): 'saved' | 'failed' | null {
   return null;
 }
 
-function draftKey(labId: string, file: string): string {
-  return `cr-editor-draft:${labId}:${file}`;
+// Drafts are kept per student as well as per lab, so two students on one computer
+// do not see each other's code.
+function draftKey(owner: string, labId: string, file: string): string {
+  return `cr-editor-draft:${owner}:${labId}:${file}`;
 }
 
-export function readDraft(labId: string, file: string): string | null {
+export function readDraft(owner: string, labId: string, file: string): string | null {
   try {
-    return window.localStorage.getItem(draftKey(labId, file));
+    return window.localStorage.getItem(draftKey(owner, labId, file));
   } catch {
     return null;
   }
 }
 
-export function writeDraft(labId: string, file: string, text: string): boolean {
+export function writeDraft(owner: string, labId: string, file: string, text: string): boolean {
   try {
-    window.localStorage.setItem(draftKey(labId, file), text);
+    window.localStorage.setItem(draftKey(owner, labId, file), text);
     return true;
   } catch {
     return false;

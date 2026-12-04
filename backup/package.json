@@ -11,7 +11,7 @@
     "check:api-routing": "node scripts/check-api-routing.mjs",
     "test:assignments": "node --test scripts/test-assignment-sorting.mjs",
     "test:dashboard": "node --test scripts/test-dashboard-labs.mjs",
-    "test:auth": "node --test scripts/test-auth.mjs",
+    "test:auth": "node --test scripts/test-auth.mjs scripts/test-auth-storage.mjs",
     "test:report": "node --test scripts/test-skill-radar.mjs",
     "test:cisf-grid": "node --test scripts/test-cisf-grid.mjs",
     "render:lab-art": "node scripts/render-lab-art.mjs"
@@ -20,6 +20,7 @@
     "@codemirror/commands": "6.11.1",
     "@codemirror/lang-python": "6.2.1",
     "@codemirror/language": "6.12.4",
+    "@codemirror/legacy-modes": "6.5.4",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.13",
     "@fontsource-variable/figtree": "5.3.0",

@@ -29,6 +29,7 @@ export const AdminSettings: React.FC = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [signOutEverywhere, setSignOutEverywhere] = useState(false);
 
   // Tables & Info states
   const [loginHistory, setLoginHistory] = useState<any[]>([]);
@@ -78,10 +79,15 @@ export const AdminSettings: React.FC = () => {
         headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify({
           current_password: currentPassword,
-          new_password: newPassword
+          new_password: newPassword,
+          sign_out_everywhere: signOutEverywhere
         })
       });
 
+      if (res.ok && signOutEverywhere) {
+        await logout();
+        return;
+      }
       if (res.ok) {
         showToast('Password changed successfully.');
         setCurrentPassword('');
@@ -218,7 +224,17 @@ export const AdminSettings: React.FC = () => {
                 />
               </div>
             </div>
-            <div className="flex justify-end">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <label className="flex items-center gap-2 font-bold text-slate-500" htmlFor="admin-sign-out-everywhere">
+                <input
+                  id="admin-sign-out-everywhere"
+                  type="checkbox"
+                  checked={signOutEverywhere}
+                  onChange={(e) => setSignOutEverywhere(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 accent-brand-600"
+                />
+                Sign out of all devices
+              </label>
               <button
                 type="submit"
                 className="px-5 py-2 bg-brand-600 hover:bg-blue-600 text-white font-bold rounded-full flex items-center gap-1.5 cursor-pointer"
