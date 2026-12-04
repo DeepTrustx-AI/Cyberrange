@@ -565,7 +565,7 @@ export const LichtblickStage: React.FC<LichtblickStageProps> = ({
               </h2>
               <p className="text-xs leading-5 text-slate-300">
                 {frozenBy === 'instructor'
-                  ? 'Your instructor paused this workshop seat. Your files and world state stay intact until resumed.'
+                  ? 'Your instructor paused this seat. Your files and world state stay intact until resumed.'
                   : '3D rendering and simulator CPU are sleeping while you take a break. Your workspace files stay intact.'}
               </p>
             </div>

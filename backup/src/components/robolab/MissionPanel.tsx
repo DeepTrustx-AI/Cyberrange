@@ -1065,7 +1065,7 @@ export function MissionPanel({
                 </p>
                 <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
                   {frozenBy === 'instructor'
-                    ? 'Your instructor paused seats for a break. Resume unlocks when the workshop continues.'
+                    ? 'Your instructor paused seats for a break. Resume unlocks when your instructor resumes the lab.'
                     : 'Your files and simulator state are safely preserved. Click Resume to wake Kavach-3 in under 10 seconds.'}
                 </p>
                 {frozenBy !== 'instructor' && (
