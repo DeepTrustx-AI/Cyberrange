@@ -92,6 +92,37 @@ export function resolveLichtblickViewerOrigin(
   }
 }
 
+export function robolabWebSocketUrl(
+  path: string,
+  configuredOrigin?: string | null,
+): string {
+  const fallback = apiWebSocketUrl(path);
+  const raw =
+    configuredOrigin !== undefined
+      ? configuredOrigin
+      : (import.meta as { env?: Record<string, string | undefined> }).env
+          ?.VITE_ROBOLAB_WS_ORIGIN;
+  if (!raw || !raw.trim()) return fallback;
+  try {
+    const target = new URL(raw.trim());
+    if (
+      target.protocol !== 'wss:' ||
+      !target.hostname ||
+      target.username ||
+      target.password ||
+      target.pathname !== '/' ||
+      target.search ||
+      target.hash
+    ) return fallback;
+    const url = new URL(fallback);
+    url.protocol = 'wss:';
+    url.host = target.host;
+    return url.toString();
+  } catch {
+    return fallback;
+  }
+}
+
 export function buildTrustedLichtblickUrl(
   foxgloveWsUrl: string,
   layoutFile: LichtblickLayoutFile,
@@ -759,7 +790,7 @@ export function createRobolabApi(apiFetch: ApiFetchFn) {
     },
 
     foxgloveWebSocketUrl(ticket: string, assignmentId: number | null): string {
-      return apiWebSocketUrl(
+      return robolabWebSocketUrl(
         withQuery('/api/v1/robolab/proxy/ws/foxglove', {
           ticket,
           assignment_id: assignmentId,
@@ -768,7 +799,7 @@ export function createRobolabApi(apiFetch: ApiFetchFn) {
     },
 
     terminalWebSocketUrl(ticket: string, assignmentId: number | null): string {
-      return apiWebSocketUrl(
+      return robolabWebSocketUrl(
         withQuery('/api/v1/robolab/proxy/ws/terminal', {
           ticket,
           assignment_id: assignmentId,
