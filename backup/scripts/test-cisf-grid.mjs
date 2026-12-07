@@ -43,14 +43,25 @@ async function loadBundledPlatformTransport() {
 
 test('labRoutes maps cisf-ot-grid and preserves assignment_id query param', async () => {
   const { labPath, assignmentLabPath } = await loadTsModule('src/utils/labRoutes.ts');
-  assert.equal(labPath('cisf-ot-grid'), '/labs/cisf-ot-grid');
-  assert.equal(assignmentLabPath('cisf-ot-grid', 42), '/labs/cisf-ot-grid?assignment_id=42');
+  assert.equal(labPath('cisf-ot-grid'), '/labs/ot-power-grid');
+  assert.equal(assignmentLabPath('cisf-ot-grid', 42), '/labs/ot-power-grid?assignment_id=42');
   assert.equal(labPath('cisf-honeypot'), '/labs/cisf-honeypot');
 
   const availableSrc = await readFile(new URL('../src/pages/user/AvailableLabs.tsx', import.meta.url), 'utf8');
   assert.ok(
-    availableSrc.includes("id === 'cisf-ot-grid') navigate('/labs/cisf-ot-grid')"),
-    'AvailableLabs.tsx must route cisf-ot-grid launches directly to /labs/cisf-ot-grid',
+    availableSrc.includes("id === 'cisf-ot-grid') navigate('/labs/ot-power-grid')"),
+    'AvailableLabs.tsx must route cisf-ot-grid launches directly to /labs/ot-power-grid',
+  );
+
+  const appSrc = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  assert.ok(appSrc.includes('path="/labs/ot-power-grid"'), 'App.tsx must serve the grid lab at /labs/ot-power-grid');
+  assert.ok(
+    appSrc.includes('<Route path="/labs/cisf-ot-grid" element={<GridLabLegacyRedirect />} />'),
+    'App.tsx must redirect the old /labs/cisf-ot-grid address',
+  );
+  assert.ok(
+    appSrc.includes('to={`/labs/ot-power-grid${search}${hash}`}'),
+    'The old-address redirect must keep the query string (assignment_id)',
   );
 });
 
@@ -450,7 +461,7 @@ test('C-16 runtime: policy YAML round-trip preserves multiple ports on the same 
 test('M-09 runtime: worker-entry.js sets baseline security headers on static SPA responses', async () => {
   const workerMod = await import('../../worker-entry.js');
   const worker = workerMod.default;
-  const req = new Request('https://academy.deeptrustxai.com/labs/cisf-ot-grid');
+  const req = new Request('https://academy.deeptrustxai.com/labs/ot-power-grid');
   const res = await worker.fetch(req, {
     ASSETS: {
       fetch: async () => new Response('<!doctype html><html></html>', {
