@@ -336,6 +336,28 @@ test('Robolab types and API client enforce allowlists, ws-tickets, and result no
   );
   assert.ok(!fgUrl.includes('token='));
 
+  const terminalPath = '/api/v1/robolab/proxy/ws/terminal?ticket=tkt-short-1&assignment_id=12';
+  const defaultTerminalUrl = 'wss://academy.deeptrustxai.com' + terminalPath;
+  assert.equal(mod.robolabWebSocketUrl(terminalPath), defaultTerminalUrl);
+  assert.equal(
+    mod.robolabWebSocketUrl(terminalPath, 'wss://robotics-direct.deeptrustxai.com'),
+    'wss://robotics-direct.deeptrustxai.com' + terminalPath,
+  );
+  assert.equal(
+    mod.robolabWebSocketUrl(terminalPath, 'wss://robotics-direct.deeptrustxai.com:8443'),
+    'wss://robotics-direct.deeptrustxai.com:8443' + terminalPath,
+  );
+  for (const invalidOrigin of [
+    'https://robotics-direct.deeptrustxai.com',
+    'ws://robotics-direct.deeptrustxai.com',
+    'wss://user:pass@robotics-direct.deeptrustxai.com',
+    'wss://robotics-direct.deeptrustxai.com/extra-path',
+    'wss://robotics-direct.deeptrustxai.com/?token=evil',
+    'javascript:alert(1)',
+  ]) {
+    assert.equal(mod.robolabWebSocketUrl(terminalPath, invalidOrigin), defaultTerminalUrl);
+  }
+
   const res = await api.getResults(12);
   assert.equal(res.results.length, 1);
   assert.equal(res.results[0].lab, 's4');
