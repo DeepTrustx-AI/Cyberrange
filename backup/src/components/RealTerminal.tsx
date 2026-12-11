@@ -104,7 +104,6 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
     const query = params.toString();
     const wsUrl = apiWebSocketUrl(`${pathOnly}${query ? `?${query}` : ''}`);
 
-    console.log('[RealTerminal] Connecting to WebSocket:', wsUrl);
     const socket = new WebSocket(wsUrl);
     socket.binaryType = 'arraybuffer';
     socketRef.current = socket;

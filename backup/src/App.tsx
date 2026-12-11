@@ -76,6 +76,7 @@ const CryptographyLabPage   = lazy(() => import('./pages/user/CryptographyLabPag
 const CompliancePortalLabPage = lazy(() => import('./pages/user/CompliancePortalLabPage').then(m => ({ default: m.CompliancePortalLabPage })));
 const CloudSecurityLabPage  = lazy(() => import('./pages/user/CloudSecurityLabPage').then(m => ({ default: m.CloudSecurityLabPage })));
 const CloudStaticSecurityLabPage = lazy(() => import('./pages/user/CloudStaticSecurityLabPage').then(m => ({ default: m.CloudStaticSecurityLabPage })));
+const CloudWorkshopLabPage = lazy(() => import('./pages/user/CloudWorkshopLabPage').then(m => ({ default: m.CloudWorkshopLabPage })));
 const KubernetesDriftLabPage = lazy(() => import('./pages/user/KubernetesDriftLabPage').then(m => ({ default: m.KubernetesDriftLabPage })));
 const VulnShopLabPage        = lazy(() => import('./pages/user/VulnShopLabPage').then(m => ({ default: m.VulnShopLabPage })));
 const CisfHoneypotLabPage    = lazy(() => import('./pages/user/CisfHoneypotLabPage').then(m => ({ default: m.CisfHoneypotLabPage })));
@@ -351,6 +352,14 @@ export function App() {
               />
 
               {/* Cloud Security Lab */}
+              <Route
+                path="/labs/cloud-workshop/:workshopId"
+                element={
+                  <ProtectedRoute allowedRoles={['user', 'admin']}>
+                    <CloudWorkshopLabPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/labs/cloud-security-lab"
                 element={

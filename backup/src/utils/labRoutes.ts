@@ -12,6 +12,7 @@ export function labPath(labId: string): string {
   if (id === 'live-kubernetes-security-lab') return '/labs/live-kubernetes-security-lab';
   if (id === 'kubernetes-drift-lab') return '/labs/kubernetes-drift-lab';
   if (id === 'cloud-static-security-lab') return '/labs/cloud-static-security-lab';
+  if (id === 'aws-security-workshop' || id === 'gcp-security-workshop') return `/labs/cloud-workshop/${id}`;
   if (id === 'vulnshop') return '/labs/vulnshop';
   if (id === 'cisf-honeypot') return '/labs/cisf-honeypot';
   if (compact.includes('cloud')) return '/labs/cloud-security-lab/session/sess-cloud-01';
@@ -24,5 +25,6 @@ export function labPath(labId: string): string {
 // so its link says which one.
 export function assignmentLabPath(labId: string, assignmentId: number): string {
   const path = labPath(labId);
-  return labId === 'live-kubernetes-security-lab' ? `${path}?assignment_id=${assignmentId}` : path;
+  return ['live-kubernetes-security-lab', 'aws-security-workshop', 'gcp-security-workshop'].includes(labId.toLowerCase())
+    ? `${path}?assignment_id=${assignmentId}` : path;
 }
