@@ -53,7 +53,7 @@ function clearLabLocalStorage(userId?: number | null): void {
       const k = localStorage.key(i);
       if (!k) continue;
       if (
-        k.startsWith('cisf_grid_') ||
+        k.startsWith('ot_grid_') ||
         k.startsWith('cg_anon_') ||
         k.startsWith('cr-editor-draft:') ||
         k.startsWith('cg-layout-') ||
@@ -82,7 +82,7 @@ function clearLabLocalStorage(userId?: number | null): void {
       const k = sessionStorage.key(i);
       if (!k) continue;
       if (
-        k.startsWith('cisf_grid_') ||
+        k.startsWith('ot_grid_') ||
         k.startsWith('cg_anon_') ||
         k.startsWith('cr-editor-draft:') ||
         k.startsWith('robolab_session_draft') ||
