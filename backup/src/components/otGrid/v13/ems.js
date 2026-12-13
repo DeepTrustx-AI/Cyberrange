@@ -501,6 +501,10 @@ function setTextIfChanged(node, text) {
   if (node.textContent !== next) node.textContent = next;
 }
 
+function setAttributeIfChanged(node, name, value) {
+  if (node && node.getAttribute(name) !== value) node.setAttribute(name, value);
+}
+
 function setClassIfChanged(node, cls) {
   if (!node) return;
   if (node.className !== cls) node.className = cls;
@@ -1540,12 +1544,12 @@ function syncSceneDOM() {
 
   const preset = CAMERA_PRESETS[state.module] || CAMERA_PRESETS.m1;
   el.cameraRig.style.transform = preset.transform;
-  el.hudCameraLabel.textContent = preset.label;
+  setTextIfChanged(el.hudCameraLabel, preset.label);
 
   const showLensBtn = state.module === 'm4';
   el.btnSplitLens.classList.toggle('is-hidden', !showLensBtn);
   const lensActive = showLensBtn && state.splitLensOn;
-  el.btnSplitLens.setAttribute('aria-pressed', String(lensActive));
+  setAttributeIfChanged(el.btnSplitLens, 'aria-pressed', String(lensActive));
   el.lensHmiLayer.classList.toggle('is-hidden', !lensActive);
   el.lensLabelsLayer.classList.toggle('is-hidden', !lensActive);
   el.lensDivider.classList.toggle('is-hidden', !lensActive);
@@ -1554,7 +1558,7 @@ function syncSceneDOM() {
   el.svgHost.style.clipPath = lensActive ? `inset(0 0 0 ${state.lensPct}%)` : '';
   el.svgLabelsHost.style.clipPath = lensActive ? `inset(0 0 0 ${state.lensPct}%)` : '';
   el.lensDivider.style.left = `${state.lensPct}%`;
-  el.lensDivider.setAttribute('aria-valuenow', String(Math.round(state.lensPct)));
+  setAttributeIfChanged(el.lensDivider, 'aria-valuenow', String(Math.round(state.lensPct)));
 
   const showLockout = opsMode && viewLockout;
   el.hudCameraLabel.classList.toggle('is-hidden', showLockout && !replayOn);
@@ -1577,14 +1581,14 @@ function syncSceneDOM() {
   tieEl?.classList.toggle('is-operable', opsMode && state.liveConnected);
   const swTab = opsMode ? '0' : '-1';
   const swDis = String(!opsMode);
-  tieEl?.setAttribute('tabindex', swTab);
-  tieEl?.setAttribute('aria-disabled', swDis);
-  document.getElementById('tr-2-unit')?.setAttribute('tabindex', swTab);
-  document.getElementById('tr-2-unit')?.setAttribute('aria-disabled', swDis);
+  setAttributeIfChanged(tieEl, 'tabindex', swTab);
+  setAttributeIfChanged(tieEl, 'aria-disabled', swDis);
+  setAttributeIfChanged(document.getElementById('tr-2-unit'), 'tabindex', swTab);
+  setAttributeIfChanged(document.getElementById('tr-2-unit'), 'aria-disabled', swDis);
   BAY_SLOTS.forEach((slot) => {
     const bEl = document.getElementById(`bay-${slot.idx + 1}`);
-    bEl?.setAttribute('tabindex', swTab);
-    bEl?.setAttribute('aria-disabled', swDis);
+    setAttributeIfChanged(bEl, 'tabindex', swTab);
+    setAttributeIfChanged(bEl, 'aria-disabled', swDis);
   });
   sceneDom.tieStemLower?.classList.toggle('is-live', tieLive);
   sceneDom.bus220A?.classList.toggle('is-hv-live', tieLive);
@@ -1866,26 +1870,26 @@ function syncFeederButtonsInPlace(rf = null) {
     btn.classList.toggle('is-closed', closed);
     btn.classList.toggle('is-open', !closed);
     btn.classList.toggle('is-selected', isSelected);
-    btn.setAttribute('aria-pressed', String(isSelected));
+    setAttributeIfChanged(btn, 'aria-pressed', String(isSelected));
     const sym = btn.querySelector('.cb-sym');
     if (sym) {
       sym.classList.toggle('is-closed', closed);
       sym.classList.toggle('is-open', !closed);
     }
     const st = btn.querySelector('.feeder-status');
-    if (st) st.textContent = closed ? 'Closed' : 'Open';
+    setTextIfChanged(st, closed ? 'Closed' : 'Open');
     const nm = btn.querySelector('.feeder-name');
     if (nm) {
       const fullName = state.truthVisible ? info.name : `Bay 0${n}`;
-      nm.textContent = fullName;
-      nm.title = fullName;
-      nm.setAttribute('aria-label', `${info.bayId} feeder: ${fullName}`);
+      setTextIfChanged(nm, fullName);
+      if (nm.getAttribute('title') !== fullName) nm.title = fullName;
+      setAttributeIfChanged(nm, 'aria-label', `${info.bayId} feeder: ${fullName}`);
     }
     const ld = btn.querySelector('.feeder-load');
     if (ld) {
-      ld.textContent = state.truthVisible && info.steadyMw !== null
+      setTextIfChanged(ld, state.truthVisible && info.steadyMw !== null
         ? `${info.steadyMw.toFixed(1)} MW${info.clpuMult ? `, ${info.clpuMult.toFixed(2)}x` : ''}`
-        : info.tier;
+        : info.tier);
     }
   }
 }
@@ -3257,7 +3261,7 @@ async function initLiveSession() {
   await Promise.all([
     refreshDispatch(),
     refreshAlarms(),
-    refreshFrames(),
+    state.activeTab === 'frames' ? refreshFrames() : Promise.resolve(),
     story.refreshCaseBoard(),
     hydrateNotesFromServer(),
     refreshOperatorLog(),

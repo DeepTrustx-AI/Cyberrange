@@ -78,8 +78,8 @@ function withAssignment(path: string, assignmentId: number | null): string {
 
 export function createOtGridApi(apiFetch: ApiFetchFn) {
   return {
-    async getCurrentSession(assignmentId: number | null): Promise<SessionInfo | null> {
-      const res = await apiFetch(withAssignment('/api/v1/ot-grid/sessions/current', assignmentId));
+    async getCurrentSession(assignmentId: number | null, signal?: AbortSignal): Promise<SessionInfo | null> {
+      const res = await apiFetch(withAssignment('/api/v1/ot-grid/sessions/current', assignmentId), { signal });
       if (res.status === 404) return null;
       return readJsonOrThrow<SessionInfo>(res, 'Could not read current Grid OT Lab session.');
     },

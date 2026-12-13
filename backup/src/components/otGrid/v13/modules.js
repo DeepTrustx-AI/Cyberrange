@@ -333,7 +333,7 @@ export const MODULES = [
       'Author ~/workspace/grid_defense.zeek declaring module iec104;, using ctx(c, is_orig) and checking GridDefense::authorized_masters, GridDefense::authorized_oa, and GridDefense::authorized_cas (never hardcoded IPs) to emit GridDefense Notice enums.',
       'Validate locally against practice and benign polling captures using zeek-test ~/workspace/grid_defense.zeek and confirm zero false alerts.',
       'Review your verified Case Board and Timeline, then write ~/workspace/handover_brief.json (root_cause, compromised_account, tripped_bays, target_ioas, containment_summary, restoration_margin_mw = 42.0 - sum(steady_mw), detection_summary, residual_risks).',
-      'Run Practice and click Submit module to unlock your Shift Report.',
+      'Practice checks sample captures. Click Submit module for the full check, including unseen captures and your handover. A pass unlocks the Shift Report.',
     ],
     objectives: [
       'Write protocol-invariant module iec104; detections in ~/workspace/grid_defense.zeek',
