@@ -89,7 +89,7 @@ export const MODULES = [
     roe: 'Safe scope: Read-only analysis of capture files and point lists plus one targeted bay read (iec104-observe --bay <BAY>). Run ioa-lint before submitting.',
     steps: [
       'Read /evidence/m2/gi_full.pcap with tshark filtered by the primary master OA (or Evidence -> IEC-104 Frames) to extract breaker status (Type 3) and meter float (Type 13) IOAs.',
-      'Cross-check against /evidence/m2/rtu_point_catalogue.tsv to map Type 46 command_ioa for all 10 assets while excluding decoy Common Addresses.',
+      'Cross-check against /evidence/m2/rtu_point_catalogue.tsv (its rows are positional: order_index N matches the Nth point of each TypeID that RTU sends, in wire order) to map Type 46 command_ioa for all 10 assets while excluding decoy Common Addresses.',
       'Run one targeted bay read in the Terminal using iec104-observe --bay <BAY> (for example, iec104-observe --bay BAY-01) and record own_bay_read ({asset_id, timestamp_utc, status_ioa}).',
       'Save ~/workspace/ioa_map.json (assets keyed by asset_id with {common_address, status_ioa, command_ioa, meas_ioa} plus own_bay_read), run ioa-lint, test with Practice, and click Submit module.',
     ],

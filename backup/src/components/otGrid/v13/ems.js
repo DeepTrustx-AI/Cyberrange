@@ -2398,10 +2398,25 @@ function hideEditorConflict() {
   el.editorConflictBar?.classList.add('is-hidden');
 }
 
+// Leaving one workspace file for another: keep any unsaved text as the old
+// file's draft, then empty the editor so that text is never shown, saved or
+// submitted under the new file's name.
+function releaseEditorBuffer(nextFile) {
+  if (!state.editorLoadedFile || state.editorLoadedFile === nextFile) return;
+  stashCurrentEditorDraft();
+  state.editorLoadSeq += 1;
+  state.editorDirty = false;
+  state.editorLoadedFile = null;
+  state.editorLoadedMtime = null;
+  el.editorText.value = '';
+  el.editorStatus.textContent = '';
+  updateEditorGutter();
+}
+
 function syncEditorFileSelector(m = getMod()) {
   const list = getModuleArtifacts(m);
   if (!list.includes(state.editorFile)) {
-    stashCurrentEditorDraft();
+    releaseEditorBuffer(list[0]);
     state.editorFile = list[0];
   }
   if (!el.editorFileSelect) return;
@@ -2438,6 +2453,7 @@ async function loadEditorFile(fnameOrModId, forceDisk = false) {
   const fname = String(fnameOrModId || '').includes('.')
     ? String(fnameOrModId)
     : getActiveEditorFilename(getMod(fnameOrModId));
+  releaseEditorBuffer(fname);
   state.editorFile = fname;
   updateEditorHeaderLabels(fname);
   hideEditorConflict();
@@ -3622,9 +3638,9 @@ function wireEvents() {
     void saveEditorFile(true);
   });
   el.editorFileSelect?.addEventListener('change', () => {
-    stashCurrentEditorDraft();
     const nextFile = el.editorFileSelect.value;
     if (nextFile) {
+      releaseEditorBuffer(nextFile);
       state.editorFile = nextFile;
       void loadEditorFile(nextFile, false);
     }
