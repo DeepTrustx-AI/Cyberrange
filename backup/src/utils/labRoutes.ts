@@ -22,11 +22,19 @@ export function labPath(labId: string): string {
   return `/labs/${labId}/session/sess-123`;
 }
 
+const ASSIGNMENT_SCOPED_LABS = new Set([
+  'live-kubernetes-security-lab',
+  'ot-power-grid',
+  'ot-railroad-north',
+  'ot-water-treatment',
+  'ot-security-lab',
+]);
+
 // Where an assignment opens its lab. Assignment-scoped live labs pass their assignment ID.
 export function assignmentLabPath(labId: string, assignmentId: number): string {
   const path = labPath(labId);
   if (labId === 'robolab-lime') return `${path}?assignment_id=${assignmentId}`;
-  return labId === 'live-kubernetes-security-lab' || labId === 'ot-power-grid'
+  return ASSIGNMENT_SCOPED_LABS.has(labId)
     ? `${path}?assignment_id=${assignmentId}`
     : path;
 }

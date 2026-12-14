@@ -6,6 +6,7 @@ import React, {
   useCallback,
 } from 'react';
 import { apiFetch as baseApiFetch, authFetch } from '../lib/api';
+import { retryWhileBusy } from '../lib/retryWhileBusy';
 import { LAST_USER_KEY, keepRefreshTokenInStorage, noteSignedInUser as noteSignedInSub } from './authStorage';
 
 const TOKEN_KEY = 'token';
@@ -315,10 +316,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsLoading(true);
         void (async () => {
           try {
-            const meRes = await baseApiFetch('/api/v1/auth/me', {
-              headers: { Authorization: `Bearer ${nextToken}` },
-              credentials: 'include',
-            });
+            const meRes = await retryWhileBusy(
+              (signal) => baseApiFetch('/api/v1/auth/me', {
+                headers: { Authorization: `Bearer ${nextToken}` },
+                credentials: 'include',
+                signal,
+              }),
+              () => curSeq === seq && tokenRef.current === nextToken,
+            );
             if (curSeq !== seq || tokenRef.current !== nextToken) return;
             if (!meRes.ok) {
               setUser(null);
@@ -556,7 +561,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const checkSession = async () => {
       try {
-        const response = await apiFetch('/api/v1/auth/me');
+        const response = await retryWhileBusy((signal) => apiFetch('/api/v1/auth/me', { signal }));
         if (response.ok) {
           setUser(await response.json());
           await loadAuthorization();

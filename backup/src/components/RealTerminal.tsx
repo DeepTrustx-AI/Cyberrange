@@ -33,6 +33,8 @@ interface RealTerminalProps {
   draftOwner?: string;
 }
 
+const RECONNECT_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 15000];
+
 export const RealTerminal: React.FC<RealTerminalProps> = ({
   labId = 'puzzle-lab',
   levelNum = 0,
@@ -52,6 +54,8 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
   const socketRef = useRef<WebSocket | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
   const connectTimerRef = useRef<number | null>(null);
+  const reconnectTimerRef = useRef<number | null>(null);
+  const reconnectAttemptsRef = useRef(0);
   const enabledRef = useRef<boolean>(enabled);
   const tokenRef = useRef<string | undefined>(token);
   useEffect(() => { enabledRef.current = enabled; }, [enabled]);
@@ -106,6 +110,10 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
 
   const closeSocketCleanly = useCallback((isUnload = false) => {
     cancelTokenRef.current.cancelled = true;
+    if (reconnectTimerRef.current !== null) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
     if (connectTimerRef.current !== null) {
       window.clearTimeout(connectTimerRef.current);
       connectTimerRef.current = null;
@@ -175,6 +183,7 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
     socket.onopen = () => {
       if (cancelToken.cancelled) return;
       console.log('[RealTerminal] WebSocket Connected');
+      reconnectAttemptsRef.current = 0;
       setConnectionState('connected');
 
       if (termInstanceRef.current && fitAddonRef.current) {
@@ -216,10 +225,23 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
       setConnectionState('error');
     };
 
-    socket.onclose = () => {
+    socket.onclose = (event) => {
       if (cancelToken.cancelled) return;
       setConnectionState('disconnected');
+      const attempt = reconnectAttemptsRef.current;
+      if (!enabledRef.current || event.code === 1008 || attempt >= RECONNECT_DELAYS_MS.length) return;
+      reconnectAttemptsRef.current = attempt + 1;
+      termInstanceRef.current?.write('\r\n\x1b[2m[connection lost, reconnecting...]\x1b[0m\r\n');
+      reconnectTimerRef.current = window.setTimeout(() => {
+        reconnectTimerRef.current = null;
+        if (!cancelToken.cancelled && enabledRef.current) connectWebSocket();
+      }, RECONNECT_DELAYS_MS[attempt]);
     };
+  };
+
+  const reconnectNow = () => {
+    reconnectAttemptsRef.current = 0;
+    connectWebSocket();
   };
 
   useEffect(() => {
@@ -589,7 +611,7 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
           {/* Reconnect Button */}
           <button
             type="button"
-            onClick={connectWebSocket}
+            onClick={reconnectNow}
             className="shrink-0 p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white transition-colors"
             title="Reconnect Terminal Session"
           >

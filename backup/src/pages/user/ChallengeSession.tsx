@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context';
+import { retryWhileBusy } from '../../lib/retryWhileBusy';
+import { parseAssignmentId } from '../../features/liveK8s/client';
 import { RealTerminal } from '../../components/RealTerminal';
 import {
   Clock,
@@ -157,6 +159,13 @@ export const ChallengeSession: React.FC = () => {
   const isOTRailroadLab = labId === 'ot-railroad-north';
   const isOTSecurityLab = labId === 'ot-security-lab';
   const isManagedOTLab = isOTWaterLab || isOTRailroadLab || isOTSecurityLab;
+  const [searchParams] = useSearchParams();
+  const otAssignmentId = isManagedOTLab ? parseAssignmentId(searchParams.get('assignment_id')) : null;
+  const withAssignment = useCallback(
+    (path: string) => (otAssignmentId === null ? path : `${path}${path.includes('?') ? '&' : '?'}assignment_id=${otAssignmentId}`),
+    [otAssignmentId],
+  );
+  const assignmentField = otAssignmentId === null ? {} : { assignment_id: otAssignmentId };
   const isRuntimeShieldLab = labId === 'iso-runtime-shield-workshop';
   const otLab = isOTSecurityLab
     ? { apiBase: '/api/v1/ot-security', terminalLabId: 'ot-security-lab', terminalTitle: 'SimulOT ICS Security Workstation', heading: 'ICS security simulator', emptyState: 'Start a private ICS-security environment. The plant simulator and PCAP analysis tools will appear here when it is ready.' }
@@ -369,7 +378,7 @@ export const ChallengeSession: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         // FastAPI still requires a request body for the StartSession model,
         // even though assignment_id is optional.
-        body: JSON.stringify({}),
+        body: JSON.stringify(otAssignmentId === null ? {} : { assignment_id: otAssignmentId }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(parseApiErrorMessage(data, 'Could not start the OT environment.'));
@@ -381,20 +390,20 @@ export const ChallengeSession: React.FC = () => {
     } finally {
       setOTProvisioning(false);
     }
-  }, [apiFetch, isManagedOTLab, otLab.apiBase, otProvisioned, otProvisioning]);
+  }, [apiFetch, isManagedOTLab, otLab.apiBase, otProvisioned, otProvisioning, otAssignmentId]);
 
   const stopManagedOTLab = useCallback(() => {
     if (!isManagedOTLab || (!otProvisioned && !terminalConnected)) return;
     setTerminalConnected(false);
     setOTProvisioned(false);
     setOTUrls(null);
-    apiFetch(`${otLab.apiBase}/sessions/current`, { method: 'DELETE' }).catch(() => {});
-  }, [apiFetch, isManagedOTLab, otLab.apiBase, otProvisioned, terminalConnected]);
+    apiFetch(withAssignment(`${otLab.apiBase}/sessions/current`), { method: 'DELETE' }).catch(() => {});
+  }, [apiFetch, isManagedOTLab, otLab.apiBase, otProvisioned, terminalConnected, withAssignment]);
 
   useEffect(() => {
     if (!isManagedOTLab) return;
     let cancelled = false;
-    apiFetch(`${otLab.apiBase}/sessions/current`)
+    apiFetch(withAssignment(`${otLab.apiBase}/sessions/current`))
       .then(async (response) => response.ok ? response.json() : null)
       .then((data) => {
         if (cancelled || !data) return;
@@ -404,12 +413,12 @@ export const ChallengeSession: React.FC = () => {
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [apiFetch, isManagedOTLab, otLab.apiBase]);
+  }, [apiFetch, isManagedOTLab, otLab.apiBase, withAssignment]);
 
   useEffect(() => {
     if (!isOTWaterLab) return;
     let cancelled = false;
-    apiFetch('/api/v1/private-lab-content/ot-water-treatment/learning')
+    apiFetch(withAssignment('/api/v1/private-lab-content/ot-water-treatment/learning'))
       .then(async (response) => {
         if (!response.ok) throw new Error('Your learning evidence could not be loaded.');
         return response.json();
@@ -435,7 +444,7 @@ export const ChallengeSession: React.FC = () => {
       })
       .catch((error) => { if (!cancelled) setLearningSaveError(error instanceof Error ? error.message : 'Your learning evidence could not be loaded.'); });
     return () => { cancelled = true; };
-  }, [apiFetch, isOTWaterLab]);
+  }, [apiFetch, isOTWaterLab, withAssignment]);
 
   const startRuntimeShieldLab = useCallback(async () => {
     if (!isRuntimeShieldLab || runtimeProvisioning || runtimeProvisioned) return;
@@ -491,12 +500,15 @@ export const ChallengeSession: React.FC = () => {
     if (isRuntimeShieldLab) { setCurrentModules([]); setContentError(''); setTerminalHistory([]); return; }
     let cancelled = false;
     setCurrentModules([]); setContentError(''); setSessionState('');
-    apiFetch('/api/v1/private-lab-content/' + encodeURIComponent(labId || 'lab1-recon'))
-      .then(async r => { if (!r.ok) throw new Error('Lab content is unavailable.'); return r.json(); })
+    retryWhileBusy((signal) => apiFetch(withAssignment('/api/v1/private-lab-content/' + encodeURIComponent(labId || 'lab1-recon')), { signal }))
+      .then(async r => {
+        if (!r.ok) throw new Error(parseApiErrorMessage(await r.json().catch(() => null), 'Lab content is unavailable.'));
+        return r.json();
+      })
       .then(data => { if (!cancelled) { setCurrentModules(data.modules); setTerminalHistory(data.banner); setSessionState(data.session); } })
       .catch(e => { if (!cancelled) setContentError(e.message); });
     return () => { cancelled = true; };
-  }, [labId, apiFetch, isRuntimeShieldLab]);
+  }, [labId, apiFetch, isRuntimeShieldLab, withAssignment]);
 
   // ── Recon lab: student starts containers explicitly via "Start Lab", tear down on exit ──
   const [reconStarted, setReconStarted] = useState(false);
@@ -567,7 +579,7 @@ export const ChallengeSession: React.FC = () => {
   useEffect(() => {
     // Recon lab: use dedicated /recon/progress endpoint
     if (isReconLab) {
-      apiFetch('/api/v1/recon/progress')
+      retryWhileBusy((signal) => apiFetch('/api/v1/recon/progress', { signal }))
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (!data) return;
@@ -593,7 +605,7 @@ export const ChallengeSession: React.FC = () => {
 
     // OT labs: use reporting/progress endpoint
     if (isOTLabSession) {
-      apiFetch(`/api/v1/reporting/progress?lab_id=${labId}`)
+      retryWhileBusy((signal) => apiFetch(withAssignment(`/api/v1/reporting/progress?lab_id=${labId}`), { signal }))
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (!data) return;
@@ -618,7 +630,7 @@ export const ChallengeSession: React.FC = () => {
         })
         .catch(() => { /* offline — degrade silently */ });
     }
-  }, [isReconLab, isOTLabSession, labId, apiFetch, currentModules]);
+  }, [isReconLab, isOTLabSession, labId, apiFetch, currentModules, withAssignment]);
 
   // ── Session clock ────────────────────────────────────────────────────────
   // Free labs show no timer at all. Priced labs bill against the student's
@@ -748,9 +760,9 @@ export const ChallengeSession: React.FC = () => {
       } else {
         const res = await apiFetch('/api/v1/private-lab-content/' + encodeURIComponent(currentLabId) + '/submit', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ module: activeModule.id, flag: submittedFlag, session: sessionState }),
+          body: JSON.stringify({ module: activeModule.id, flag: submittedFlag, session: sessionState, ...assignmentField }),
         });
-        if (!res.ok) throw new Error('Submission failed');
+        if (!res.ok) throw new Error(parseApiErrorMessage(await res.json().catch(() => null), 'Submission failed. Please try again.'));
         const data = await res.json();
         isCorrect = data.success === true;
         earnedPoints = data.points_awarded ?? 0;
@@ -798,10 +810,10 @@ export const ChallengeSession: React.FC = () => {
           : 'Incorrect flag. Try again.');
         setTimeout(() => setSubmissionStatus('idle'), 1800);
       }
-    } catch {
+    } catch (error) {
       setSubmissionStatus('error');
-      setSubmissionMessage('Could not reach server. Check your connection.');
-      setTimeout(() => setSubmissionStatus('idle'), 2000);
+      setSubmissionMessage(error instanceof Error && !(error instanceof TypeError) ? error.message : 'Could not reach server. Check your connection.');
+      setTimeout(() => setSubmissionStatus('idle'), 4000);
     }
   };
 
@@ -810,7 +822,7 @@ export const ChallengeSession: React.FC = () => {
     try {
       const response = await apiFetch('/api/v1/private-lab-content/ot-water-treatment/complete-stage', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ module: activeModule.id, session: sessionState }),
+        body: JSON.stringify({ module: activeModule.id, session: sessionState, ...assignmentField }),
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.detail || data.message || 'Stage completion could not be recorded.');
@@ -838,7 +850,7 @@ export const ChallengeSession: React.FC = () => {
       const res = await apiFetch(isReconLab ? '/api/v1/recon/hint' : '/api/v1/private-lab-content/' + encodeURIComponent(labId || '') + '/hint', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ module: modId, hint_index: hintIdx + 1, session: sessionState }),
+        body: JSON.stringify({ module: modId, hint_index: hintIdx + 1, session: sessionState, ...(isReconLab ? {} : assignmentField) }),
       });
       const data = await res.json();
       if (data.success) {
@@ -871,7 +883,7 @@ export const ChallengeSession: React.FC = () => {
     try {
       const r = await apiFetch('/api/v1/private-lab-content/' + encodeURIComponent(labId || '') + '/command', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ module: activeModule.id, command, session: sessionState }),
+        body: JSON.stringify({ module: activeModule.id, command, session: sessionState, ...assignmentField }),
       });
       if (!r.ok) throw new Error('Command failed. Please reload the session if it expired.');
       const data = await r.json();
@@ -912,7 +924,7 @@ export const ChallengeSession: React.FC = () => {
   const persistLearningRecord = async (moduleId: string, updates: Record<string, unknown>) => {
     try {
       const response = await apiFetch(`/api/v1/private-lab-content/ot-water-treatment/learning/${moduleId}`, {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates),
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...updates, ...assignmentField }),
       });
       if (!response.ok) throw new Error('Your learning evidence could not be saved.');
       setLearningSaveError('');
@@ -1227,9 +1239,9 @@ export const ChallengeSession: React.FC = () => {
               })}
             </nav>
           )}
-          <div className={`flex items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800 ${isManagedOTLab ? 'hidden' : ''}`}>
+          <div className={`flex items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800 ${isOTWaterLab ? 'hidden' : ''}`}>
             <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-              {isOTWaterLab ? 'Lab sequence' : 'Network Recon Modules'}
+              {isManagedOTLab ? 'Lab stages' : 'Network Recon Modules'}
             </span>
             <div className="flex gap-2">
               {currentModules.map((mod, idx) => {
@@ -1557,7 +1569,7 @@ export const ChallengeSession: React.FC = () => {
                       if (busyRef.current) return;
                       busyRef.current = true; setCommandBusy(true);
                       try {
-                        const r = await apiFetch('/api/v1/private-lab-content/' + encodeURIComponent(labId || ''));
+                        const r = await apiFetch(withAssignment('/api/v1/private-lab-content/' + encodeURIComponent(labId || '')));
                         if (!r.ok) throw new Error('Unable to reset session.');
                         const data = await r.json();
                         setSessionState(data.session); setObjProgress({}); setIsRoot(false);
