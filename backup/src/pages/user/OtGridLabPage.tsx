@@ -44,9 +44,16 @@ function friendlyErrorCopy(err: unknown, fallback: string): string {
 }
 
 export const OtGridLabPage: React.FC = () => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const assignmentId = parseAssignmentId(searchParams.get('assignment_id'));
+  const { user } = useAuth();
+  // A different account/assignment must not render the previous generation,
+  // even for the frame before the initial session check runs.
+  return <GridSessionPage key={`${user?.id ?? 'anon'}:${assignmentId ?? 'default'}`} assignmentId={assignmentId} />;
+};
+
+const GridSessionPage: React.FC<{ assignmentId: number | null }> = ({ assignmentId }) => {
+  const navigate = useNavigate();
   const { apiFetch, token, user } = useAuth();
   const api = useMemo(() => createOtGridApi(apiFetch), [apiFetch]);
 
@@ -65,6 +72,19 @@ export const OtGridLabPage: React.FC = () => {
   const evalTokenExpiryRef = useRef<number>(0);
   const sessionReqSeqRef = useRef<number>(0);
   const lastUpstreamPollRef = useRef<number>(0);
+  const sessionReadRef = useRef<{
+    controller: AbortController;
+    request: Promise<SessionInfo | null>;
+  } | null>(null);
+  const mutationRef = useRef<number | null>(null);
+  const reauthNeededRef = useRef(false);
+
+  const invalidateSessionRead = useCallback(() => {
+    const seq = ++sessionReqSeqRef.current;
+    sessionReadRef.current?.controller.abort();
+    sessionReadRef.current = null;
+    return seq;
+  }, []);
 
   const isStoppedUnexpectedly = Boolean(session && (session.status === 'failed' || session.stopped_unexpectedly));
   const isStoppingUnexpectedly = isStoppedUnexpectedly && session?.status === 'stopping';
@@ -96,36 +116,59 @@ export const OtGridLabPage: React.FC = () => {
     }
   }, []);
 
-  const refreshSession = useCallback(async (): Promise<SessionInfo | null> => {
+  // Polling, reconnection and evaluation-token refresh share one read. A slow
+  // response must not become stale just because another poll was due.
+  const refreshSession = useCallback((): Promise<SessionInfo | null> => {
+    if (mutationRef.current !== null) return Promise.resolve(null);
+    if (sessionReadRef.current) return sessionReadRef.current.request;
+
     const seq = ++sessionReqSeqRef.current;
-    try {
-      const current = await api.getCurrentSession(assignmentId);
-      if (seq !== sessionReqSeqRef.current) return null;
-      setPausedNotice('');
-      setError('');
-      setAuthExpired(false);
-      applySessionPayload(current);
-      return current;
-    } catch (err) {
-      if (seq !== sessionReqSeqRef.current) return null;
-      if (err instanceof OtGridApiError && err.status === 401) {
-        setAuthExpired(true);
-        setError(friendlyErrorCopy(err, 'Session expired.'));
+    const controller = new AbortController();
+    const deadline = window.setTimeout(() => controller.abort(), 30_000);
+    // Also bound time spent awaiting a shared auth refresh outside the status request.
+    const cancelled = new Promise<never>((_, reject) => {
+      controller.signal.addEventListener('abort', () => reject(new TypeError('Session read interrupted')), { once: true });
+    });
+    const request = Promise.race([api.getCurrentSession(assignmentId, controller.signal), cancelled])
+      .then((current) => {
+        if (seq !== sessionReqSeqRef.current) return null;
+        reauthNeededRef.current = false;
+        setPausedNotice('');
+        setError('');
+        setAuthExpired(false);
+        applySessionPayload(current);
+        return current;
+      })
+      .catch((err: unknown) => {
+        if (seq !== sessionReqSeqRef.current) return null;
+        if (err instanceof OtGridApiError && err.status === 401) {
+          reauthNeededRef.current = true;
+          setAuthExpired(true);
+          setError(friendlyErrorCopy(err, 'Session expired.'));
+        } else if (err instanceof OtGridApiError && err.status === 409) {
+          setPausedNotice(err.message);
+        } else {
+          setError(friendlyErrorCopy(err, 'Could not check Grid OT Lab session.'));
+        }
         return null;
-      }
-      if (err instanceof OtGridApiError && err.status === 409) {
-        setPausedNotice(err.message);
-        return null;
-      }
-      setError(friendlyErrorCopy(err, 'Could not check Grid OT Lab session.'));
-      return null;
-    }
+      })
+      .finally(() => {
+        window.clearTimeout(deadline);
+        if (sessionReadRef.current?.controller === controller) sessionReadRef.current = null;
+      });
+    sessionReadRef.current = { controller, request };
+    return request;
   }, [api, applySessionPayload, assignmentId]);
 
   // Initial load: fetch current session, persisted progress, and tour preferences before rendering workspace.
   useEffect(() => {
     let active = true;
     setLoadingSession(true);
+    setStarting(false);
+    setStopping(false);
+    setAuthExpired(false);
+    applySessionPayload(null);
+    setTourPrefs(null);
     setPassedModules([]);
     void (async () => {
       const [curSess, prefs, caseRes] = await Promise.all([
@@ -149,12 +192,17 @@ export const OtGridLabPage: React.FC = () => {
     })();
     return () => {
       active = false;
+      mutationRef.current = null;
+      reauthNeededRef.current = false;
+      invalidateSessionRead();
     };
-  }, [api, assignmentId, refreshSession]);
+  }, [api, assignmentId, user?.id, applySessionPayload, refreshSession, invalidateSessionRead]);
 
   // If user re-authenticates in another tab (token updates), clear authExpired and re-check session + prefs.
   useEffect(() => {
-    if (!authExpired || !token) return;
+    // A 401 alone must not trigger another read with the same rejected token.
+    if (!reauthNeededRef.current || !token) return;
+    reauthNeededRef.current = false;
     let active = true;
     setAuthExpired(false);
     setError('');
@@ -174,7 +222,7 @@ export const OtGridLabPage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [api, assignmentId, authExpired, token, refreshSession]);
+  }, [api, assignmentId, token, refreshSession]);
 
   // Resume session check cleanly once browser comes back online.
   useEffect(() => {
@@ -187,26 +235,25 @@ export const OtGridLabPage: React.FC = () => {
     return () => window.removeEventListener('online', onOnline);
   }, [authExpired, stopping, refreshSession]);
 
-  // Poll while session is queued, provisioning, stopping, or finalizing an unexpected stop.
+  // Start each countdown after the last read settles. Spread simultaneous
+  // launches rather than sending synchronized bursts every 3s.
+  const pollMs = isPreparing || isStopping || isStoppingUnexpectedly ? 3000 : isRunning ? 10_000 : 0;
   useEffect(() => {
-    if ((!isPreparing && !isStopping && !isStoppingUnexpectedly) || authExpired) return;
-    if (stopping) return;
-    const timer = window.setInterval(() => {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-      void refreshSession();
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [isPreparing, isStopping, isStoppingUnexpectedly, stopping, authExpired, refreshSession]);
-
-  // Periodically check health of a running session so a stopped lab is caught within 30 s.
-  useEffect(() => {
-    if (!isRunning || stopping || authExpired) return;
-    const timer = window.setInterval(() => {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-      void refreshSession();
-    }, 10_000);
-    return () => window.clearInterval(timer);
-  }, [isRunning, stopping, authExpired, refreshSession]);
+    if (!pollMs || starting || stopping || authExpired) return;
+    let active = true;
+    let timer: number;
+    const schedule = () => {
+      timer = window.setTimeout(async () => {
+        if (navigator.onLine !== false) await refreshSession();
+        if (active) schedule();
+      }, pollMs + Math.floor(Math.random() * 500));
+    };
+    schedule();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [pollMs, starting, stopping, authExpired, refreshSession]);
 
   const ensureEvalToken = useCallback(
     async (forceRefresh = false): Promise<string> => {
@@ -233,8 +280,10 @@ export const OtGridLabPage: React.FC = () => {
   );
 
   const handleStart = async () => {
-    if (starting || isRunning || isPreparing || isStopping || isStoppingUnexpectedly) return;
-    const seq = ++sessionReqSeqRef.current;
+    if (mutationRef.current !== null || starting || isRunning || isPreparing || isStopping || isStoppingUnexpectedly) return;
+    const seq = invalidateSessionRead();
+    mutationRef.current = seq;
+    let reconcile = false;
     setStarting(true);
     setError('');
     setPausedNotice('');
@@ -249,35 +298,39 @@ export const OtGridLabPage: React.FC = () => {
           setPausedNotice(err.message);
         } else {
           setError(err.message);
-          void refreshSession();
+          reconcile = true;
         }
       } else {
         setError(friendlyErrorCopy(err, 'Could not start Grid OT Lab session.'));
       }
     } finally {
-      setStarting(false);
+      if (mutationRef.current === seq) {
+        mutationRef.current = null;
+        setStarting(false);
+        if (reconcile) void refreshSession();
+      }
     }
   };
 
   const handleStop = useCallback(async () => {
-    if (stopping || !session) return;
-    // Invalidate any in-flight refreshSession GET started prior to clicking End.
-    sessionReqSeqRef.current += 1;
+    if (mutationRef.current !== null || stopping || !session) return;
+    const seq = invalidateSessionRead();
+    mutationRef.current = seq;
     setStopping(true);
     setError('');
     try {
       const stopAid = assignmentId ?? session?.session?.assignment_id ?? null;
       await api.stopSession(stopAid);
-      sessionReqSeqRef.current += 1;
-      evalTokenRef.current = '';
-      evalTokenExpiryRef.current = 0;
-      setSession(null);
+      if (seq === sessionReqSeqRef.current) applySessionPayload(null);
     } catch (err) {
-      setError(friendlyErrorCopy(err, 'Could not stop session.'));
+      if (seq === sessionReqSeqRef.current) setError(friendlyErrorCopy(err, 'Could not stop session.'));
     } finally {
-      setStopping(false);
+      if (mutationRef.current === seq) {
+        mutationRef.current = null;
+        setStopping(false);
+      }
     }
-  }, [api, assignmentId, session, stopping]);
+  }, [api, assignmentId, session, stopping, applySessionPayload, invalidateSessionRead]);
 
   const handleSaveTourPrefs = useCallback(
     (nextPrefs: TourPrefsState) => {
