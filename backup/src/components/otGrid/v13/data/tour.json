@@ -147,7 +147,7 @@
       "targets": ["#frames-list", "#tab-btn-frames", "#nav-tab-evidence"],
       "pose": "think",
       "dir": "down",
-      "body": "Each row is one real IEC-104 frame from the evidence. Click one to see its parts. The filter box takes `tshark` filters."
+      "body": "Each row is one real IEC-104 frame from a capture. The list fills once a `.pcap` is in `~/workspace/` (for example `cp /evidence/m1/live_sample.pcap ~/workspace/`), and from the live tap once the replay shim is removed. Click a row to see its parts. The filter box takes `tshark` filters."
     },
     {
       "id": "m4-split-lens",
