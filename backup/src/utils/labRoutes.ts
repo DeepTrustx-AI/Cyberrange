@@ -13,6 +13,7 @@ export function labPath(labId: string): string {
   if (id === 'kubernetes-drift-lab') return '/labs/kubernetes-drift-lab';
   if (id === 'cloud-static-security-lab') return '/labs/cloud-static-security-lab';
   if (id === 'vulnshop') return '/labs/vulnshop';
+  if (id === 'postgres-expert') return '/labs/postgres-expert';
   if (id === 'cisf-honeypot') return '/labs/cisf-honeypot';
   if (id === 'ot-power-grid') return '/labs/ot-power-grid';
   if (id === 'robolab-lime') return '/labs/robolab-lime';
@@ -25,7 +26,7 @@ export function labPath(labId: string): string {
 // Where an assignment opens its lab. Assignment-scoped live labs pass their assignment ID.
 export function assignmentLabPath(labId: string, assignmentId: number): string {
   const path = labPath(labId);
-  if (labId === 'robolab-lime') return `${path}?assignment_id=${assignmentId}`;
+  if (labId === 'robolab-lime' || labId === 'postgres-expert') return `${path}?assignment_id=${assignmentId}`;
   return labId === 'live-kubernetes-security-lab' || labId === 'ot-power-grid'
     ? `${path}?assignment_id=${assignmentId}`
     : path;

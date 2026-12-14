@@ -78,6 +78,7 @@ const CloudSecurityLabPage  = lazy(() => import('./pages/user/CloudSecurityLabPa
 const CloudStaticSecurityLabPage = lazy(() => import('./pages/user/CloudStaticSecurityLabPage').then(m => ({ default: m.CloudStaticSecurityLabPage })));
 const KubernetesDriftLabPage = lazy(() => import('./pages/user/KubernetesDriftLabPage').then(m => ({ default: m.KubernetesDriftLabPage })));
 const VulnShopLabPage        = lazy(() => import('./pages/user/VulnShopLabPage').then(m => ({ default: m.VulnShopLabPage })));
+const PostgresExpertLabPage = lazy(() => import('./pages/user/PostgresExpertLabPage').then(m => ({ default: m.PostgresExpertLabPage })));
 const CisfHoneypotLabPage    = lazy(() => import('./pages/user/CisfHoneypotLabPage').then(m => ({ default: m.CisfHoneypotLabPage })));
 const OtGridLabPage        = lazy(() => import('./pages/user/OtGridLabPage').then(m => ({ default: m.OtGridLabPage })));
 const RoboticsLabPage        = lazy(() => import('./pages/user/RoboticsLabPage').then(m => ({ default: m.RoboticsLabPage })));
@@ -392,6 +393,14 @@ export function App() {
                 element={
                   <ProtectedRoute allowedRoles={['user', 'admin']}>
                     <KubernetesDriftLabPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/labs/postgres-expert"
+                element={
+                  <ProtectedRoute allowedRoles={['user', 'admin']}>
+                    <PostgresExpertLabPage />
                   </ProtectedRoute>
                 }
               />
