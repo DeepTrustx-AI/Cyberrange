@@ -1302,6 +1302,12 @@ function renderBriefAndChecks() {
     : `Module ${m.num} of 10 · ${m.pts} points (pass ${m.pass}) · ${m.time} · Artifact: ${artDisp}`;
   document.getElementById('brief-scenario').textContent = m.scenario;
   document.getElementById('brief-roe').textContent = m.roe;
+  const briefGuide = document.getElementById('brief-guide');
+  if (briefGuide) {
+    briefGuide.textContent = m.isFullOp
+      ? 'Field guides for every module: run ls /docs/modules in the Terminal.'
+      : `Field guide: run cat /docs/modules/${m.contractId}.md in the Terminal for what every field in ${m.artifact.replace('~/workspace/', '')} means, with a worked example. Practice has no wait. After a failed Submit, the next one opens after a short wait: 15 s, then 1 min, then 5 min (the wait resets after 30 min).`;
+  }
   document.getElementById('brief-steps').innerHTML = m.steps.map((s) => `<li>${escHtml(s)}</li>`).join('');
 
   document.getElementById('hint-1').textContent = m.hints[0] || '';
@@ -2740,7 +2746,9 @@ async function runLiveEvaluation(isSubmit) {
     el.bannerTitle.textContent = alreadyRunning
       ? `Verification already in progress (${retry} s)`
       : `Cooldown active (${retry} s remaining)`;
-    el.bannerDetail.textContent = msg || 'Wait for module cooldown before retrying.';
+    el.bannerDetail.textContent = alreadyRunning
+      ? (msg || 'Wait for the active check to finish.')
+      : 'After a failed Submit, the next one opens after a short wait (15 s, then 1 min, then 5 min). Use Practice meanwhile; it has no wait.';
     el.btnNextMod.classList.add('is-hidden');
     setTab('checks');
     return;
