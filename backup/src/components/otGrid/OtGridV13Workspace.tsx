@@ -11,16 +11,16 @@ import { V13_WORKSPACE_MARKUP } from './v13/v13Markup';
 import { mountV13Workspace, type V13WorkspaceHandle } from './v13/ems';
 import { createV13PlatformTransport } from './v13/platformTransport';
 import type { ApiFetchFn } from './api';
-import type { CisfGridMode, TourPrefsState } from './types';
+import type { OtGridMode, TourPrefsState } from './types';
 import { useTheme } from '../../context/ThemeContext';
 
-export interface CisfGridV13WorkspaceProps {
+export interface OtGridV13WorkspaceProps {
   apiFetch: ApiFetchFn;
   token: string | null;
   userId: number | null;
   assignmentId: number | null;
   generation?: string | null;
-  mode: CisfGridMode | string;
+  mode: OtGridMode | string;
   initialTourPrefs: TourPrefsState | null;
   initialPassedModules?: string[];
   ensureEvalToken: (forceRefresh?: boolean) => Promise<string>;
@@ -31,7 +31,7 @@ export interface CisfGridV13WorkspaceProps {
   onEndSession: () => void;
 }
 
-export const CisfGridV13Workspace: React.FC<CisfGridV13WorkspaceProps> = ({
+export const OtGridV13Workspace: React.FC<OtGridV13WorkspaceProps> = ({
   apiFetch,
   token,
   userId,
@@ -148,7 +148,7 @@ export const CisfGridV13Workspace: React.FC<CisfGridV13WorkspaceProps> = ({
     });
 
     const handle = mountV13Workspace({
-      assetBase: '/cisf-grid/assets',
+      assetBase: '/ot-grid/assets',
       userId,
       assignmentId,
       generation: initialGenRef.current ?? null,
@@ -188,5 +188,5 @@ export const CisfGridV13Workspace: React.FC<CisfGridV13WorkspaceProps> = ({
     handleRef.current.setTheme(theme === 'dark' ? 'ember' : 'daylight');
   }, [theme]);
 
-  return <div ref={hostRef} className="cg-v13-root" data-testid="cisf-v13-workspace" />;
+  return <div ref={hostRef} className="cg-v13-root" data-testid="ot-grid-v13-workspace" />;
 };

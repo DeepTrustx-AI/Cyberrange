@@ -15,8 +15,8 @@ async function loadTsModule(relPath, replacer = (s) => s) {
 async function loadBundledPlatformTransport() {
   const libApiSrc = (await readFile(new URL('../src/lib/api.ts', import.meta.url), 'utf8'))
     .replaceAll('import.meta.env.VITE_API_URL', "''");
-  const apiSrc = await readFile(new URL('../src/components/cisfGrid/api.ts', import.meta.url), 'utf8');
-  const transportSrc = await readFile(new URL('../src/components/cisfGrid/v13/platformTransport.ts', import.meta.url), 'utf8');
+  const apiSrc = await readFile(new URL('../src/components/otGrid/api.ts', import.meta.url), 'utf8');
+  const transportSrc = await readFile(new URL('../src/components/otGrid/v13/platformTransport.ts', import.meta.url), 'utf8');
 
   const libApiJs = ts.transpileModule(libApiSrc, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
@@ -41,37 +41,29 @@ async function loadBundledPlatformTransport() {
   return { ...apiMod, ...transportMod };
 }
 
-test('labRoutes maps cisf-ot-grid and preserves assignment_id query param', async () => {
+test('labRoutes maps ot-power-grid and preserves assignment_id query param', async () => {
   const { labPath, assignmentLabPath } = await loadTsModule('src/utils/labRoutes.ts');
-  assert.equal(labPath('cisf-ot-grid'), '/labs/ot-power-grid');
-  assert.equal(assignmentLabPath('cisf-ot-grid', 42), '/labs/ot-power-grid?assignment_id=42');
+  assert.equal(labPath('ot-power-grid'), '/labs/ot-power-grid');
+  assert.equal(assignmentLabPath('ot-power-grid', 42), '/labs/ot-power-grid?assignment_id=42');
   assert.equal(labPath('cisf-honeypot'), '/labs/cisf-honeypot');
 
   const availableSrc = await readFile(new URL('../src/pages/user/AvailableLabs.tsx', import.meta.url), 'utf8');
   assert.ok(
-    availableSrc.includes("id === 'cisf-ot-grid') navigate('/labs/ot-power-grid')"),
-    'AvailableLabs.tsx must route cisf-ot-grid launches directly to /labs/ot-power-grid',
+    availableSrc.includes("id === 'ot-power-grid') navigate('/labs/ot-power-grid')"),
+    'AvailableLabs.tsx must route ot-power-grid launches directly to /labs/ot-power-grid',
   );
 
   const appSrc = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
   assert.ok(appSrc.includes('path="/labs/ot-power-grid"'), 'App.tsx must serve the grid lab at /labs/ot-power-grid');
-  assert.ok(
-    appSrc.includes('<Route path="/labs/cisf-ot-grid" element={<GridLabLegacyRedirect />} />'),
-    'App.tsx must redirect the old /labs/cisf-ot-grid address',
-  );
-  assert.ok(
-    appSrc.includes('to={`/labs/ot-power-grid${search}${hash}`}'),
-    'The old-address redirect must keep the query string (assignment_id)',
-  );
 });
 
-test('labCopy and skills register cisf-ot-grid metadata cleanly', async () => {
+test('labCopy and skills register ot-power-grid metadata cleanly', async () => {
   const { labSummary, labDifficulty, moduleMinutes } = await loadTsModule('src/utils/labCopy.ts');
   const { LAB_SKILLS } = await loadTsModule('src/data/skills.ts');
-  assert.match(labSummary('cisf-ot-grid', ''), /IEC 60870-5-104/i);
-  assert.equal(labDifficulty('cisf-ot-grid', 'intermediate'), 'advanced');
-  assert.equal(moduleMinutes('cisf-ot-grid', 'cisf-ot-grid_m01', 45), 50);
-  assert.ok(LAB_SKILLS['cisf-ot-grid'].skills.includes('IEC 60870-5-104'));
+  assert.match(labSummary('ot-power-grid', ''), /IEC 60870-5-104/i);
+  assert.equal(labDifficulty('ot-power-grid', 'intermediate'), 'advanced');
+  assert.equal(moduleMinutes('ot-power-grid', 'ot-power-grid_m01', 45), 50);
+  assert.ok(LAB_SKILLS['ot-power-grid'].skills.includes('IEC 60870-5-104'));
 });
 
 test('Mascot Phase 3 additions have zero raw hex literals and cover all four poses', async () => {
@@ -99,25 +91,25 @@ test('Mascot Phase 3 additions have zero raw hex literals and cover all four pos
   assert.ok(hopTs.includes('prefers-reduced-motion: reduce'), 'mascotHop.ts must honor prefers-reduced-motion');
 });
 
-test('CisfGridLabPage and V13 Living Stage port adhere to aesthetic, routing, security, and L1-L4 invariants', async () => {
+test('OtGridLabPage and V13 Living Stage port adhere to aesthetic, routing, security, and L1-L4 invariants', async () => {
   const files = [
-    'src/pages/user/CisfGridLabPage.tsx',
-    'src/components/cisfGrid/types.ts',
-    'src/components/cisfGrid/api.ts',
-    'src/components/cisfGrid/CisfGridV13Workspace.tsx',
-    'src/components/cisfGrid/v13/platformTransport.ts',
-    'src/components/cisfGrid/v13/ems.d.ts',
-    'src/components/cisfGrid/v13/ems.js',
-    'src/components/cisfGrid/v13/modules.js',
-    'src/components/cisfGrid/v13/scene.js',
-    'src/components/cisfGrid/v13/panels.js',
-    'src/components/cisfGrid/v13/glossary.js',
-    'src/components/cisfGrid/v13/mascot.js',
-    'src/components/cisfGrid/v13/terminal.js',
-    'src/components/cisfGrid/v13/story.js',
-    'src/components/cisfGrid/v13/tour.js',
-    'src/components/cisfGrid/v13/v13Styles.css',
-    'src/components/cisfGrid/v13/v13Tour.css',
+    'src/pages/user/OtGridLabPage.tsx',
+    'src/components/otGrid/types.ts',
+    'src/components/otGrid/api.ts',
+    'src/components/otGrid/OtGridV13Workspace.tsx',
+    'src/components/otGrid/v13/platformTransport.ts',
+    'src/components/otGrid/v13/ems.d.ts',
+    'src/components/otGrid/v13/ems.js',
+    'src/components/otGrid/v13/modules.js',
+    'src/components/otGrid/v13/scene.js',
+    'src/components/otGrid/v13/panels.js',
+    'src/components/otGrid/v13/glossary.js',
+    'src/components/otGrid/v13/mascot.js',
+    'src/components/otGrid/v13/terminal.js',
+    'src/components/otGrid/v13/story.js',
+    'src/components/otGrid/v13/tour.js',
+    'src/components/otGrid/v13/v13Styles.css',
+    'src/components/otGrid/v13/v13Tour.css',
   ];
   for (const rel of files) {
     const src = await readFile(new URL(`../${rel}`, import.meta.url), 'utf8');
@@ -131,35 +123,35 @@ test('CisfGridLabPage and V13 Living Stage port adhere to aesthetic, routing, se
 
   // E-21: Dead legacy components removed
   for (const dead of [
-    '../src/components/cisfGrid/CisfGridCodeEditor.tsx',
-    '../src/components/cisfGrid/CisfGridStage.tsx',
-    '../src/components/cisfGrid/CisfGridTour.tsx',
+    '../src/components/otGrid/OtGridCodeEditor.tsx',
+    '../src/components/otGrid/OtGridStage.tsx',
+    '../src/components/otGrid/OtGridTour.tsx',
   ]) {
     await assert.rejects(access(new URL(dead, import.meta.url)), `${dead} should be removed as dead code`);
   }
 
-  const pageSrc = await readFile(new URL('../src/pages/user/CisfGridLabPage.tsx', import.meta.url), 'utf8');
-  const wsBridgeSrc = await readFile(new URL('../src/components/cisfGrid/CisfGridV13Workspace.tsx', import.meta.url), 'utf8');
-  const transportSrc = await readFile(new URL('../src/components/cisfGrid/v13/platformTransport.ts', import.meta.url), 'utf8');
-  const v13EmsSrc = await readFile(new URL('../src/components/cisfGrid/v13/ems.js', import.meta.url), 'utf8');
-  const v13TermSrc = await readFile(new URL('../src/components/cisfGrid/v13/terminal.js', import.meta.url), 'utf8');
-  const v13CssSrc = await readFile(new URL('../src/components/cisfGrid/v13/v13Styles.css', import.meta.url), 'utf8');
-  const apiSrc = await readFile(new URL('../src/components/cisfGrid/api.ts', import.meta.url), 'utf8');
+  const pageSrc = await readFile(new URL('../src/pages/user/OtGridLabPage.tsx', import.meta.url), 'utf8');
+  const wsBridgeSrc = await readFile(new URL('../src/components/otGrid/OtGridV13Workspace.tsx', import.meta.url), 'utf8');
+  const transportSrc = await readFile(new URL('../src/components/otGrid/v13/platformTransport.ts', import.meta.url), 'utf8');
+  const v13EmsSrc = await readFile(new URL('../src/components/otGrid/v13/ems.js', import.meta.url), 'utf8');
+  const v13TermSrc = await readFile(new URL('../src/components/otGrid/v13/terminal.js', import.meta.url), 'utf8');
+  const v13CssSrc = await readFile(new URL('../src/components/otGrid/v13/v13Styles.css', import.meta.url), 'utf8');
+  const apiSrc = await readFile(new URL('../src/components/otGrid/api.ts', import.meta.url), 'utf8');
 
-  assert.ok(pageSrc.includes('<CisfGridV13Workspace'), 'CisfGridLabPage must mount CisfGridV13Workspace when running');
-  assert.doesNotMatch(pageSrc, /Full Operation Mode|setLaunchMode\('full_op'\)/, 'CisfGridLabPage must use guided 10-module mode only');
+  assert.ok(pageSrc.includes('<OtGridV13Workspace'), 'OtGridLabPage must mount OtGridV13Workspace when running');
+  assert.doesNotMatch(pageSrc, /Full Operation Mode|setLaunchMode\('full_op'\)/, 'OtGridLabPage must use guided 10-module mode only');
   assert.ok(v13EmsSrc.includes('SCORED_MODULES.forEach((m) => {'), 'v13/ems.js rail must list only the 10 guided modules');
-  assert.ok(wsBridgeSrc.includes('mountV13Workspace'), 'CisfGridV13Workspace must mount V13 workspace');
-  assert.ok(wsBridgeSrc.includes("assetBase: '/cisf-grid/assets'"), 'CisfGridV13Workspace must point sprites to /cisf-grid/assets');
-  assert.ok(transportSrc.includes('/api/v1/terminal/ws/cisf-ot-grid'), 'platformTransport must wire terminal WS to cisf-ot-grid');
+  assert.ok(wsBridgeSrc.includes('mountV13Workspace'), 'OtGridV13Workspace must mount V13 workspace');
+  assert.ok(wsBridgeSrc.includes("assetBase: '/ot-grid/assets'"), 'OtGridV13Workspace must point sprites to /ot-grid/assets');
+  assert.ok(transportSrc.includes('/api/v1/terminal/ws/ot-power-grid'), 'platformTransport must wire terminal WS to ot-power-grid');
   assert.ok(transportSrc.includes('apiWebSocketUrl'), 'platformTransport must build WS URLs via apiWebSocketUrl');
   assert.ok(apiSrc.includes('X-Grid-Eval-Token'), 'api.ts must send X-Grid-Eval-Token on verify');
   assert.ok(apiSrc.includes('rec.error') && apiSrc.includes('rec.retry_after_s'), 'api.ts must surface checker error and retry_after_s');
-  assert.doesNotMatch(pageSrc, /interactive=\{true\}/, 'Mascot must never be interactive inside CisfGridLabPage');
+  assert.doesNotMatch(pageSrc, /interactive=\{true\}/, 'Mascot must never be interactive inside OtGridLabPage');
 
-  // Verify all 40 Clay 3D WebP sprites are packaged under public/cisf-grid/assets
-  const assetFiles = (await readdir(new URL('../public/cisf-grid/assets', import.meta.url))).filter((f) => f.endsWith('.webp'));
-  assert.equal(assetFiles.length, 40, `Expected 40 Clay 3D WebP sprites in public/cisf-grid/assets, found ${assetFiles.length}`);
+  // Verify all 40 Clay 3D WebP sprites are packaged under public/ot-grid/assets
+  const assetFiles = (await readdir(new URL('../public/ot-grid/assets', import.meta.url))).filter((f) => f.endsWith('.webp'));
+  assert.equal(assetFiles.length, 40, `Expected 40 Clay 3D WebP sprites in public/ot-grid/assets, found ${assetFiles.length}`);
 
   // Verify V13 CSS is scoped strictly under .cg-v13-root and preserves CyberRange OKLCH ramps
   assert.ok(v13CssSrc.includes('html.dark .cg-v13-root'), 'v13Styles.css must scope Ember dark tokens to .cg-v13-root');
@@ -176,7 +168,7 @@ test('CisfGridLabPage and V13 Living Stage port adhere to aesthetic, routing, se
   // L1, L3, L4 live-check regression invariants across page + V13 modules + RealTerminal
   assert.ok(
     pageSrc.includes('Your lab stopped. Start it again; your points are safe.'),
-    'CisfGridLabPage must render L1 stopped-lab message',
+    'OtGridLabPage must render L1 stopped-lab message',
   );
   assert.ok(v13EmsSrc.includes('activeCheckPollId'), 'v13/ems.js must isolate async check polling');
   assert.ok(
@@ -195,7 +187,7 @@ test('CisfGridLabPage and V13 Living Stage port adhere to aesthetic, routing, se
 });
 
 test('Live v13/modules.js enforces 10-module 1000-pt ladder, zero plaintext L3 hints, zero full_op, and C-13/C-17 parity', async () => {
-  const { MODULES, SCORED_MODULES } = await import('../src/components/cisfGrid/v13/modules.js');
+  const { MODULES, SCORED_MODULES } = await import('../src/components/otGrid/v13/modules.js');
   const expected = [
     ['m01', 70, '45 to 60 min'],
     ['m02', 90, '50 to 65 min'],
@@ -235,7 +227,7 @@ test('Live v13/modules.js enforces 10-module 1000-pt ladder, zero plaintext L3 h
   assert.deepEqual(byContract.m10.artifacts, ['grid_defense.zeek', 'handover_brief.json']);
 
   // C-13: Required CLI gates & exact schemas documented in module instructions
-  const modText = await readFile(new URL('../src/components/cisfGrid/v13/modules.js', import.meta.url), 'utf8');
+  const modText = await readFile(new URL('../src/components/otGrid/v13/modules.js', import.meta.url), 'utf8');
   for (const token of [
     'iec104-observe --bay',
     'http://10.204.20.10:8085/api/v1/export?window=15m',
@@ -262,7 +254,7 @@ test('Live v13/modules.js enforces 10-module 1000-pt ladder, zero plaintext L3 h
   assert.ok(!modText.includes('Decoded target RTU IPs'), 'M7 rubric must not claim rtu1_ip/rtu2_ip are graded fields');
 
   // C-17: 2026-11-25 is Wednesday night
-  const storyJson = JSON.parse(await readFile(new URL('../src/components/cisfGrid/v13/data/story.json', import.meta.url), 'utf8'));
+  const storyJson = JSON.parse(await readFile(new URL('../src/components/otGrid/v13/data/story.json', import.meta.url), 'utf8'));
   assert.ok(
     storyJson.coldOpen.beats[0].line.includes('Wednesday night'),
     'story.json cold open beat-1 must say Wednesday night (2026-11-25)',
@@ -421,7 +413,7 @@ test('platformTransport runtime: M-07 403/eval-token retry, M-08 mtime conflicts
 });
 
 test('C-04 runtime: formatSoeReplayEvents formats SOEEvent objects via code + detail without [object Object]', async () => {
-  const { formatSoeReplayEvents } = await import('../src/components/cisfGrid/v13/panels.js');
+  const { formatSoeReplayEvents } = await import('../src/components/otGrid/v13/panels.js');
   assert.equal(typeof formatSoeReplayEvents, 'function', 'panels.js must export formatSoeReplayEvents');
   const out = formatSoeReplayEvents([
     { seq: 12, sim_time_ms: 4200, utc: '16:10:04.200Z', code: 'ANSI_50_INSTANT_TRIP', asset: 'TR-1', detail: { loading_pct: 138.4, trip: true } },
@@ -433,7 +425,7 @@ test('C-04 runtime: formatSoeReplayEvents formats SOEEvent objects via code + de
 });
 
 test('C-16 runtime: policy YAML round-trip preserves multiple ports on the same zone pair', async () => {
-  const { parsePolicyYamlToRules, serializePolicyRulesToYaml } = await import('../src/components/cisfGrid/v13/panels.js');
+  const { parsePolicyYamlToRules, serializePolicyRulesToYaml } = await import('../src/components/otGrid/v13/panels.js');
   const yaml = [
     'default_policy: deny',
     'rules:',
@@ -480,14 +472,14 @@ test('M-09 runtime: worker-entry.js sets baseline security headers on static SPA
 test('Track 3 static resilience & hardening invariants across AuthContext, LabPage, V13 workspace, and terminal', async () => {
   const authSrc = await readFile(new URL('../src/context/AuthContext.tsx', import.meta.url), 'utf8');
   const reportSrc = await readFile(new URL('../src/pages/admin/StudentLabReportPage.tsx', import.meta.url), 'utf8');
-  const pageSrc = await readFile(new URL('../src/pages/user/CisfGridLabPage.tsx', import.meta.url), 'utf8');
-  const wsBridgeSrc = await readFile(new URL('../src/components/cisfGrid/CisfGridV13Workspace.tsx', import.meta.url), 'utf8');
-  const emsSrc = await readFile(new URL('../src/components/cisfGrid/v13/ems.js', import.meta.url), 'utf8');
-  const termSrc = await readFile(new URL('../src/components/cisfGrid/v13/terminal.js', import.meta.url), 'utf8');
-  const sceneSrc = await readFile(new URL('../src/components/cisfGrid/v13/scene.js', import.meta.url), 'utf8');
-  const panelsSrc = await readFile(new URL('../src/components/cisfGrid/v13/panels.js', import.meta.url), 'utf8');
-  const tourSrc = await readFile(new URL('../src/components/cisfGrid/v13/tour.js', import.meta.url), 'utf8');
-  const glossarySrc = await readFile(new URL('../src/components/cisfGrid/v13/glossary.js', import.meta.url), 'utf8');
+  const pageSrc = await readFile(new URL('../src/pages/user/OtGridLabPage.tsx', import.meta.url), 'utf8');
+  const wsBridgeSrc = await readFile(new URL('../src/components/otGrid/OtGridV13Workspace.tsx', import.meta.url), 'utf8');
+  const emsSrc = await readFile(new URL('../src/components/otGrid/v13/ems.js', import.meta.url), 'utf8');
+  const termSrc = await readFile(new URL('../src/components/otGrid/v13/terminal.js', import.meta.url), 'utf8');
+  const sceneSrc = await readFile(new URL('../src/components/otGrid/v13/scene.js', import.meta.url), 'utf8');
+  const panelsSrc = await readFile(new URL('../src/components/otGrid/v13/panels.js', import.meta.url), 'utf8');
+  const tourSrc = await readFile(new URL('../src/components/otGrid/v13/tour.js', import.meta.url), 'utf8');
+  const glossarySrc = await readFile(new URL('../src/components/otGrid/v13/glossary.js', import.meta.url), 'utf8');
 
   // M-10 + E-09: Safe localStorage + refresh + storage listener
   assert.ok(authSrc.includes('/api/v1/auth/refresh'), 'AuthContext must wire /api/v1/auth/refresh');
@@ -496,12 +488,12 @@ test('Track 3 static resilience & hardening invariants across AuthContext, LabPa
   assert.ok(!reportSrc.includes("const token = localStorage.getItem('token');"), 'StudentLabReportPage must wrap localStorage in try/catch');
 
   // E-01: token not in useLayoutEffect deps
-  assert.ok(!wsBridgeSrc.includes('[apiFetch, token, assignmentId'), 'CisfGridV13Workspace must not remount on token refresh');
-  assert.ok(wsBridgeSrc.includes('tokenRef'), 'CisfGridV13Workspace must track token via ref');
+  assert.ok(!wsBridgeSrc.includes('[apiFetch, token, assignmentId'), 'OtGridV13Workspace must not remount on token refresh');
+  assert.ok(wsBridgeSrc.includes('tokenRef'), 'OtGridV13Workspace must track token via ref');
 
   // E-11: separate stopping state and monotonic sessionReqSeqRef
-  assert.ok(pageSrc.includes('Stopping lab session...'), 'CisfGridLabPage must render dedicated Stopping state');
-  assert.ok(pageSrc.includes('sessionReqSeqRef'), 'CisfGridLabPage must guard refreshSession with monotonic sequence');
+  assert.ok(pageSrc.includes('Stopping lab session...'), 'OtGridLabPage must render dedicated Stopping state');
+  assert.ok(pageSrc.includes('sessionReqSeqRef'), 'OtGridLabPage must guard refreshSession with monotonic sequence');
 
   // E-02..E-08, C-02..C-05, E-13..E-19
   assert.ok(emsSrc.includes('editorLoadSeq') && emsSrc.includes('r.status === 404'), 'ems.js must clear editor strictly on 404 and guard races');
@@ -538,7 +530,7 @@ test('Track 3 static resilience & hardening invariants across AuthContext, LabPa
 });
 
 test('E-01/E-05/E-13/M-09 runtime: PtyTerminal resolves dynamic URLs, coalesces binary writes, and filters JSON pong', async (t) => {
-  const { PtyTerminal } = await import('../src/components/cisfGrid/v13/terminal.js');
+  const { PtyTerminal } = await import('../src/components/otGrid/v13/terminal.js');
   const prevWindow = globalThis.window;
   const prevDoc = globalThis.document;
   const prevRaf = globalThis.requestAnimationFrame;
@@ -598,14 +590,14 @@ test('E-01/E-05/E-13/M-09 runtime: PtyTerminal resolves dynamic URLs, coalesces 
     TerminalCtor: FakeTerminal,
     getWsUrl: async () => {
       urlCalls += 1;
-      return `wss://academy.deeptrustxai.com/api/v1/terminal/ws/cisf-ot-grid?ticket=tkt-${urlCalls}`;
+      return `wss://academy.deeptrustxai.com/api/v1/terminal/ws/ot-power-grid?ticket=tkt-${urlCalls}`;
     },
   });
   assert.equal(pty.mount(), true);
   await pty.connect();
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(sockets.length, 1);
-  assert.equal(sockets[0].url, 'wss://academy.deeptrustxai.com/api/v1/terminal/ws/cisf-ot-grid?ticket=tkt-1');
+  assert.equal(sockets[0].url, 'wss://academy.deeptrustxai.com/api/v1/terminal/ws/ot-power-grid?ticket=tkt-1');
 
   // Pong frame must update liveness without printing to terminal
   sockets[0].onopen?.();
@@ -622,18 +614,18 @@ test('E-01/E-05/E-13/M-09 runtime: PtyTerminal resolves dynamic URLs, coalesces 
   pty.reconnectNow();
   await new Promise((r) => setTimeout(r, 25));
   assert.equal(sockets.length, 2);
-  assert.equal(sockets[1].url, 'wss://academy.deeptrustxai.com/api/v1/terminal/ws/cisf-ot-grid?ticket=tkt-2');
+  assert.equal(sockets[1].url, 'wss://academy.deeptrustxai.com/api/v1/terminal/ws/ot-power-grid?ticket=tkt-2');
   pty.dispose();
 });
 
 test('Independent audit regressions: P0-2 rail lock, P2-6 tour/story parity, P3-3 pre-launch progress + CSP script-src', async () => {
   const { readFileSync } = await import('node:fs');
-  const emsSrc = readFileSync(new URL('../src/components/cisfGrid/v13/ems.js', import.meta.url), 'utf8');
+  const emsSrc = readFileSync(new URL('../src/components/otGrid/v13/ems.js', import.meta.url), 'utf8');
   assert.ok(emsSrc.includes('function isModuleLocked(modId)'), 'ems.js must gate m8..m10 until m7 clears');
   assert.ok(emsSrc.includes('Unlock via M7'), 'rail must indicate M7 unlock prerequisite');
 
-  const pageSrc = readFileSync(new URL('../src/pages/user/CisfGridLabPage.tsx', import.meta.url), 'utf8');
-  assert.ok(pageSrc.includes('api.getCaseBoard(assignmentId)'), 'CisfGridLabPage must preload persisted progress on mount');
+  const pageSrc = readFileSync(new URL('../src/pages/user/OtGridLabPage.tsx', import.meta.url), 'utf8');
+  assert.ok(pageSrc.includes('api.getCaseBoard(assignmentId)'), 'OtGridLabPage must preload persisted progress on mount');
 
   const workerSrc = readFileSync(new URL('../../worker-entry.js', import.meta.url), 'utf8');
   assert.ok(workerSrc.includes("script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client https://checkout.razorpay.com/v1/checkout.js"), 'worker-entry.js CSP must restrict script-src while supporting pdfjs WASM');
@@ -642,19 +634,19 @@ test('Independent audit regressions: P0-2 rail lock, P2-6 tour/story parity, P3-
   assert.ok(headersSrc.includes("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client"), 'public/_headers must enforce CSP on Cloudflare static/SPA assets');
   assert.ok(headersSrc.includes('X-Content-Type-Options: nosniff'), 'public/_headers must set nosniff');
 
-  const cssSrc = readFileSync(new URL('../src/components/cisfGrid/v13/v13Styles.css', import.meta.url), 'utf8');
+  const cssSrc = readFileSync(new URL('../src/components/otGrid/v13/v13Styles.css', import.meta.url), 'utf8');
   assert.ok(cssSrc.includes('.rail-item-btn.is-locked'), 'v13Styles.css must style locked M8..M10 rail buttons');
   assert.ok(emsSrc.includes('latest.isSubmit !== false'), 'btn-next-module must not appear on 0-point practice checks');
-  assert.ok(emsSrc.includes('cisf-ot-grid-tab:'), 'BroadcastChannel must be scoped per user and assignment');
+  assert.ok(emsSrc.includes('ot-power-grid-tab:'), 'BroadcastChannel must be scoped per user and assignment');
   assert.ok(emsSrc.includes('hostInitialLight'), 'dispose() must restore host documentElement theme classes');
-  assert.ok(pageSrc.includes('effectiveAssignmentId'), 'CisfGridLabPage must pass server-resolved assignment_id into workspace');
+  assert.ok(pageSrc.includes('effectiveAssignmentId'), 'OtGridLabPage must pass server-resolved assignment_id into workspace');
 
-  const modMod = await import('../src/components/cisfGrid/v13/modules.js');
+  const modMod = await import('../src/components/otGrid/v13/modules.js');
   assert.equal(modMod.MODULES.length, 10, 'MODULES must remain strictly 10 guided modules');
   assert.equal(modMod.SCORED_MODULES.length, 10, 'SCORED_MODULES must remain 10 guided modules');
   assert.ok(modMod.FULL_OP_MODULE && modMod.FULL_OP_MODULE.id === 'full_op' && modMod.FULL_OP_MODULE.isFullOp, 'FULL_OP_MODULE must export separate capstone descriptor');
 
-  const tourSrc = readFileSync(new URL('../src/components/cisfGrid/v13/data/tour.json', import.meta.url), 'utf8');
+  const tourSrc = readFileSync(new URL('../src/components/otGrid/v13/data/tour.json', import.meta.url), 'utf8');
   assert.ok(tourSrc.includes('resets themselves are free'), 'tour.json m9-first-trip must reflect free resets / trip penalty');
   assert.ok(tourSrc.includes('**Station** -> **Controls**'), 'tour.json must point replay scrubber to Station -> Controls');
   assert.ok(!tourSrc.includes('starts M9 over, and it costs points'), 'tour.json must not carry stale reset-penalty warning');
@@ -675,7 +667,7 @@ test('Independent audit regressions: P0-2 rail lock, P2-6 tour/story parity, P3-
   assert.ok(headersSrc.includes("worker-src 'self'; form-action 'self'"), 'public/_headers CSP must set worker-src and form-action');
 
   // Pass 3 regressions: safe tour DOM rendering, active WS ping watchdog, full_op mount mode, cross-tab notes sync, default-src CSP
-  const tourJsSrc = readFileSync(new URL('../src/components/cisfGrid/v13/tour.js', import.meta.url), 'utf8');
+  const tourJsSrc = readFileSync(new URL('../src/components/otGrid/v13/tour.js', import.meta.url), 'utf8');
   assert.ok(tourJsSrc.includes('function appendRichText'), 'tour.js must render bold markdown via DOM nodes');
   assert.ok(!tourJsSrc.includes('card.innerHTML'), 'tour.js must not build tour cards via innerHTML');
   assert.ok(emsSrc.includes('WS_PING_THRESHOLD_MS'), 'ems.js must send active WebSocket ping before forcing stale reconnect');
@@ -684,8 +676,8 @@ test('Independent audit regressions: P0-2 rail lock, P2-6 tour/story parity, P3-
   assert.ok(workerSrc.includes("default-src 'self'") && headersSrc.includes("default-src 'self'"), 'CSP must set default-src self');
 
   // Pass 4 regressions: no ?token= WS fallback in platformTransport/api, Worker strips spoofed X-Forwarded-For, no wildcard wss: in connect-src
-  const ptSrc = readFileSync(new URL('../src/components/cisfGrid/v13/platformTransport.ts', import.meta.url), 'utf8');
-  const gridApiSrc = readFileSync(new URL('../src/components/cisfGrid/api.ts', import.meta.url), 'utf8');
+  const ptSrc = readFileSync(new URL('../src/components/otGrid/v13/platformTransport.ts', import.meta.url), 'utf8');
+  const gridApiSrc = readFileSync(new URL('../src/components/otGrid/api.ts', import.meta.url), 'utf8');
   assert.ok(!ptSrc.includes("params.set('token'"), 'platformTransport must never place bearer JWT in WebSocket URL');
   assert.ok(!gridApiSrc.includes("params.set('token'"), 'api.ts emsWebSocketUrl must never place bearer JWT in WebSocket URL');
   assert.ok(workerSrc.includes("sanitizedHeaders.delete(h)") && workerSrc.includes("'x-forwarded-for'"), 'worker-entry.js must strip client-supplied forwarding headers');
@@ -717,23 +709,23 @@ test('Security audit remediation: worker rejects encoded-slash traversal, panels
   assert.equal(upstreamCalls, 0, 'Worker must never forward encoded traversal URLs to API_ORIGIN');
 
   // 2. panels.js sanitizes untrusted active.tshark_filter containing newlines / shell metacharacters
-  const panelsSrc = await readFile(new URL('../src/components/cisfGrid/v13/panels.js', import.meta.url), 'utf8');
+  const panelsSrc = await readFile(new URL('../src/components/otGrid/v13/panels.js', import.meta.url), 'utf8');
   assert.ok(panelsSrc.includes('function sanitizeTsharkFilter'), 'panels.js must sanitize tshark_filter before display/clipboard copy');
 
   // 3. v13Styles.css renders multiline filter whitespace visibly
-  const cssSrc = await readFile(new URL('../src/components/cisfGrid/v13/v13Styles.css', import.meta.url), 'utf8');
+  const cssSrc = await readFile(new URL('../src/components/otGrid/v13/v13Styles.css', import.meta.url), 'utf8');
   assert.ok(cssSrc.includes('.tshark-filter-preview code') && cssSrc.includes('white-space: pre-wrap'), 'v13Styles.css must set white-space: pre-wrap on .tshark-filter-preview code');
 
   // 4. ems.js sanitizes clipboard writes, clears sessionStorage drafts on end-session/auth-change, and gates dispose() notes flush on active session
-  const emsSrc = await readFile(new URL('../src/components/cisfGrid/v13/ems.js', import.meta.url), 'utf8');
+  const emsSrc = await readFile(new URL('../src/components/otGrid/v13/ems.js', import.meta.url), 'utf8');
   assert.ok(emsSrc.includes('function sanitizeClipboardText'), 'ems.js must sanitize ANSI/control chars before clipboard copy');
   assert.ok(emsSrc.includes('function clearAllEditorDrafts'), 'ems.js must purge sessionStorage editor drafts on session end / auth change');
   assert.ok(emsSrc.includes('isSessionActive'), 'ems.js dispose() must verify session is still bound to original user before flushing notes');
 
-  // 5. CisfGridV13Workspace & platformTransport pass session-binding guard
-  const wsSrc = await readFile(new URL('../src/components/cisfGrid/CisfGridV13Workspace.tsx', import.meta.url), 'utf8');
-  const ptSrc = await readFile(new URL('../src/components/cisfGrid/v13/platformTransport.ts', import.meta.url), 'utf8');
-  assert.ok(wsSrc.includes('isSessionActive'), 'CisfGridV13Workspace must pass isSessionActive bound to mounted subject');
+  // 5. OtGridV13Workspace & platformTransport pass session-binding guard
+  const wsSrc = await readFile(new URL('../src/components/otGrid/OtGridV13Workspace.tsx', import.meta.url), 'utf8');
+  const ptSrc = await readFile(new URL('../src/components/otGrid/v13/platformTransport.ts', import.meta.url), 'utf8');
+  assert.ok(wsSrc.includes('isSessionActive'), 'OtGridV13Workspace must pass isSessionActive bound to mounted subject');
   assert.ok(ptSrc.includes('isSessionActive'), 'platformTransport must check isSessionActive before notes flush');
 
   // 6. AuthContext purges lab storage on cross-tab signout/switch and clears stale refresh_token on subject change or login without refresh_token

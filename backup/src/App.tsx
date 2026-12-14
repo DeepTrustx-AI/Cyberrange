@@ -15,7 +15,7 @@
  */
 
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context';
 import { ThemeProvider } from './context/ThemeContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -79,7 +79,7 @@ const CloudStaticSecurityLabPage = lazy(() => import('./pages/user/CloudStaticSe
 const KubernetesDriftLabPage = lazy(() => import('./pages/user/KubernetesDriftLabPage').then(m => ({ default: m.KubernetesDriftLabPage })));
 const VulnShopLabPage        = lazy(() => import('./pages/user/VulnShopLabPage').then(m => ({ default: m.VulnShopLabPage })));
 const CisfHoneypotLabPage    = lazy(() => import('./pages/user/CisfHoneypotLabPage').then(m => ({ default: m.CisfHoneypotLabPage })));
-const CisfGridLabPage        = lazy(() => import('./pages/user/CisfGridLabPage').then(m => ({ default: m.CisfGridLabPage })));
+const OtGridLabPage        = lazy(() => import('./pages/user/OtGridLabPage').then(m => ({ default: m.OtGridLabPage })));
 const RoboticsLabPage        = lazy(() => import('./pages/user/RoboticsLabPage').then(m => ({ default: m.RoboticsLabPage })));
 const LiveKubernetesSecurityLabPage = lazy(() => import('./pages/user/LiveKubernetesSecurityLabPage').then(m => ({ default: m.LiveKubernetesSecurityLabPage })));
 const PuzzleLabPage         = lazy(() => import('./pages/user/PuzzleLabPage').then(m => ({ default: m.PuzzleLabPage })));
@@ -110,12 +110,6 @@ const NotificationCenterPage = lazy(() => import('./pages/shared/NotificationCen
 const HelpFAQPage          = lazy(() => import('./pages/shared/HelpFAQPage').then(m => ({ default: m.HelpFAQPage })));
 // Development only: the production build leaves the page out entirely.
 const MascotGallery        = import.meta.env.DEV ? lazy(() => import('./pages/dev/MascotGallery').then(m => ({ default: m.MascotGallery }))) : null;
-
-// Old grid lab address: keep bookmarks and assignment links (?assignment_id=) working.
-function GridLabLegacyRedirect() {
-  const { search, hash } = useLocation();
-  return <Navigate to={`/labs/ot-power-grid${search}${hash}`} replace />;
-}
 
 // ─── App ──────────────────────────────────────────────────────────────────────
 export function App() {
@@ -421,11 +415,10 @@ export function App() {
                 path="/labs/ot-power-grid"
                 element={
                   <ProtectedRoute allowedRoles={['user', 'admin']}>
-                    <CisfGridLabPage />
+                    <OtGridLabPage />
                   </ProtectedRoute>
                 }
               />
-              <Route path="/labs/cisf-ot-grid" element={<GridLabLegacyRedirect />} />
               <Route
                 path="/labs/robolab-lime/:moduleId?"
                 element={

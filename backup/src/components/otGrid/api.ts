@@ -2,7 +2,7 @@ import { apiWebSocketUrl, parseApiErrorMessage } from '../../lib/api';
 import type {
   CaseSummary,
   CheckStatusResponse,
-  CisfGridMode,
+  OtGridMode,
   HintResponse,
   HintsUnlockedMap,
   NotesState,
@@ -13,7 +13,7 @@ import type {
 
 export type ApiFetchFn = (path: string, options?: RequestInit) => Promise<Response>;
 
-export class CisfGridApiError extends Error {
+export class OtGridApiError extends Error {
   status: number;
   retryAfterSeconds?: number;
   errorCode?: string;
@@ -27,7 +27,7 @@ export class CisfGridApiError extends Error {
     data?: Record<string, unknown>,
   ) {
     super(message);
-    this.name = 'CisfGridApiError';
+    this.name = 'OtGridApiError';
     this.status = status;
     this.retryAfterSeconds = retryAfterSeconds;
     this.errorCode = errorCode;
@@ -65,7 +65,7 @@ async function readJsonOrThrow<T>(response: Response, fallback: string): Promise
     if (retryAfter !== undefined && !message.includes(`${retryAfter}s`) && !message.includes(`${retryAfter} s`)) {
       message = `${message} (retry in ${retryAfter}s)`;
     }
-    throw new CisfGridApiError(message, response.status, retryAfter, errorCode, rec);
+    throw new OtGridApiError(message, response.status, retryAfter, errorCode, rec);
   }
   return data as T;
 }
@@ -76,7 +76,7 @@ function withAssignment(path: string, assignmentId: number | null): string {
   return `${path}${sep}assignment_id=${assignmentId}`;
 }
 
-export function createCisfGridApi(apiFetch: ApiFetchFn) {
+export function createOtGridApi(apiFetch: ApiFetchFn) {
   return {
     async getCurrentSession(assignmentId: number | null): Promise<SessionInfo | null> {
       const res = await apiFetch(withAssignment('/api/v1/ot-grid/sessions/current', assignmentId));
@@ -84,7 +84,7 @@ export function createCisfGridApi(apiFetch: ApiFetchFn) {
       return readJsonOrThrow<SessionInfo>(res, 'Could not read current Grid OT Lab session.');
     },
 
-    async startSession(assignmentId: number | null, mode: CisfGridMode): Promise<SessionInfo> {
+    async startSession(assignmentId: number | null, mode: OtGridMode): Promise<SessionInfo> {
       const res = await apiFetch('/api/v1/ot-grid/sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -4162,7 +4162,7 @@ function wireEvents() {
   // Cross-tab awareness so switching modules or saving notes in another tab keeps this tab in sync (E-17, P2-1, C-P2-3).
   if (typeof BroadcastChannel !== 'undefined') {
     try {
-      const chName = `cisf-ot-grid-tab:${userPrefix}${options.assignmentId != null ? options.assignmentId : 'default'}`;
+      const chName = `ot-power-grid-tab:${userPrefix}${options.assignmentId != null ? options.assignmentId : 'default'}`;
       tabChannel = new BroadcastChannel(chName);
       tabChannel.onmessage = (ev) => {
         if (disposed || !ev.data) return;

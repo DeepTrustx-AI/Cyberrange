@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "npm run test:robolab",
-    "build": "npm run check:api-routing && npm run test:auth && npm run test:assignments && npm run test:dashboard && npm run test:report && npm run test:cisf-grid && tsc -b && vite build",
+    "build": "npm run check:api-routing && npm run test:auth && npm run test:assignments && npm run test:dashboard && npm run test:report && npm run test:ot-grid && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "check:api-routing": "node scripts/check-api-routing.mjs",
@@ -14,7 +14,7 @@
     "test:dashboard": "node --test scripts/test-dashboard-labs.mjs",
     "test:auth": "node --test scripts/test-auth.mjs scripts/test-auth-storage.mjs",
     "test:report": "node --test scripts/test-skill-radar.mjs",
-    "test:cisf-grid": "node --test scripts/test-cisf-grid.mjs",
+    "test:ot-grid": "node --test scripts/test-ot-grid.mjs",
     "test:robolab": "node --test scripts/test-robolab.mjs",
     "render:lab-art": "node scripts/render-lab-art.mjs"
   },

@@ -1,11 +1,11 @@
-export type CisfGridMode = 'modules';
+export type OtGridMode = 'modules';
 
 export interface SessionInfo {
   status: string;
   session: {
     assignment_id: number | null;
     generation: string;
-    mode: CisfGridMode | string;
+    mode: OtGridMode | string;
   };
   urls?: {
     ems: string;

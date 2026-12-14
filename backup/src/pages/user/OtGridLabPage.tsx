@@ -9,12 +9,12 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Mascot } from '../../components/mascot/Mascot';
 import { SegmentedBar } from '../../components/ui/SegmentedBar';
-import { CisfGridV13Workspace } from '../../components/cisfGrid/CisfGridV13Workspace';
-import { CisfGridApiError, createCisfGridApi } from '../../components/cisfGrid/api';
+import { OtGridV13Workspace } from '../../components/otGrid/OtGridV13Workspace';
+import { OtGridApiError, createOtGridApi } from '../../components/otGrid/api';
 import type {
   SessionInfo,
   TourPrefsState,
-} from '../../components/cisfGrid/types';
+} from '../../components/otGrid/types';
 import { useAuth } from '../../context';
 
 function parseAssignmentId(raw: string | null): number | null {
@@ -24,7 +24,7 @@ function parseAssignmentId(raw: string | null): number | null {
 }
 
 function friendlyErrorCopy(err: unknown, fallback: string): string {
-  if (err instanceof CisfGridApiError) {
+  if (err instanceof OtGridApiError) {
     if (err.status === 401) {
       return 'Your sign-in session expired. Sign in again in a new tab to resume without losing local edits.';
     }
@@ -43,12 +43,12 @@ function friendlyErrorCopy(err: unknown, fallback: string): string {
   return msg || fallback;
 }
 
-export const CisfGridLabPage: React.FC = () => {
+export const OtGridLabPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const assignmentId = parseAssignmentId(searchParams.get('assignment_id'));
   const { apiFetch, token, user } = useAuth();
-  const api = useMemo(() => createCisfGridApi(apiFetch), [apiFetch]);
+  const api = useMemo(() => createOtGridApi(apiFetch), [apiFetch]);
 
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
@@ -108,12 +108,12 @@ export const CisfGridLabPage: React.FC = () => {
       return current;
     } catch (err) {
       if (seq !== sessionReqSeqRef.current) return null;
-      if (err instanceof CisfGridApiError && err.status === 401) {
+      if (err instanceof OtGridApiError && err.status === 401) {
         setAuthExpired(true);
         setError(friendlyErrorCopy(err, 'Session expired.'));
         return null;
       }
-      if (err instanceof CisfGridApiError && err.status === 409) {
+      if (err instanceof OtGridApiError && err.status === 409) {
         setPausedNotice(err.message);
         return null;
       }
@@ -222,7 +222,7 @@ export const CisfGridLabPage: React.FC = () => {
       if (fresh?.eval_token) {
         return fresh.eval_token;
       }
-      throw new CisfGridApiError(
+      throw new OtGridApiError(
         'Evaluation token unavailable. Reconnect or reload your active session.',
         403,
         undefined,
@@ -244,7 +244,7 @@ export const CisfGridLabPage: React.FC = () => {
       applySessionPayload(started);
     } catch (err) {
       if (seq !== sessionReqSeqRef.current) return;
-      if (err instanceof CisfGridApiError && err.status === 409) {
+      if (err instanceof OtGridApiError && err.status === 409) {
         if (err.message.toLowerCase().includes('paused')) {
           setPausedNotice(err.message);
         } else {
@@ -362,7 +362,7 @@ export const CisfGridLabPage: React.FC = () => {
             )}
           </div>
         )}
-        <CisfGridV13Workspace
+        <OtGridV13Workspace
           key={`${user?.id ?? 'anon'}:${effectiveAssignmentId ?? 'default'}:${session.session.generation}`}
           apiFetch={apiFetch}
           token={token ?? null}

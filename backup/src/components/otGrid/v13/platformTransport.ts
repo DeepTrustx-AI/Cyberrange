@@ -1,5 +1,5 @@
 import { apiWebSocketUrl } from '../../../lib/api';
-import { CisfGridApiError, type ApiFetchFn, createCisfGridApi } from '../api';
+import { OtGridApiError, type ApiFetchFn, createOtGridApi } from '../api';
 import type { NotesState } from '../types';
 import type {
   V13ApiResponse,
@@ -23,7 +23,7 @@ function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
 }
 
-function isEvalTokenExpiredError(err: CisfGridApiError): boolean {
+function isEvalTokenExpiredError(err: OtGridApiError): boolean {
   if (err.status !== 403) return false;
   if (err.errorCode === 'eval_token_expired') return true;
   return /evaluation token|eval_token/i.test(err.message);
@@ -38,7 +38,7 @@ function isUpstreamLossResponse(status: number, message: string): boolean {
 }
 
 function errorResponse(err: unknown): V13ApiResponse {
-  if (err instanceof CisfGridApiError) {
+  if (err instanceof OtGridApiError) {
     const data: Record<string, unknown> = {
       ...(err.data || {}),
       error: err.message,
@@ -65,7 +65,7 @@ function errorResponse(err: unknown): V13ApiResponse {
 
 export function createV13PlatformTransport(config: PlatformTransportConfig): V13Transport {
   const { apiFetch, assignmentId, ensureEvalToken, onProgressUpdated, onUpstreamLost, isSessionActive } = config;
-  const api = createCisfGridApi(apiFetch);
+  const api = createOtGridApi(apiFetch);
 
   const notifyIfUpstreamLost = (status: number, message = '') => {
     if (onUpstreamLost && isUpstreamLossResponse(status, message)) {
@@ -78,7 +78,7 @@ export function createV13PlatformTransport(config: PlatformTransportConfig): V13
     try {
       return await fn(evalToken);
     } catch (firstErr) {
-      if (firstErr instanceof CisfGridApiError && isEvalTokenExpiredError(firstErr)) {
+      if (firstErr instanceof OtGridApiError && isEvalTokenExpiredError(firstErr)) {
         evalToken = await ensureEvalToken(true);
         return await fn(evalToken);
       }
@@ -95,7 +95,7 @@ export function createV13PlatformTransport(config: PlatformTransportConfig): V13
         }
         break;
       } catch (err) {
-        if (err instanceof CisfGridApiError && (err.status === 401 || err.status === 403 || err.status === 404)) {
+        if (err instanceof OtGridApiError && (err.status === 401 || err.status === 403 || err.status === 404)) {
           break;
         }
         if (attempt === 0) {
@@ -226,7 +226,7 @@ export function createV13PlatformTransport(config: PlatformTransportConfig): V13
           mtime: typeof data.mtime === 'number' ? data.mtime : null,
         };
       } catch (err) {
-        const isApiErr = err instanceof CisfGridApiError;
+        const isApiErr = err instanceof OtGridApiError;
         const status = isApiErr ? err.status : err instanceof TypeError ? 0 : 500;
         const msg = err instanceof Error ? err.message : 'Could not read file';
         notifyIfUpstreamLost(status, msg);
@@ -247,7 +247,7 @@ export function createV13PlatformTransport(config: PlatformTransportConfig): V13
           mtime: typeof data.mtime === 'number' ? data.mtime : null,
         };
       } catch (err) {
-        const isApiErr = err instanceof CisfGridApiError;
+        const isApiErr = err instanceof OtGridApiError;
         const status = isApiErr ? err.status : err instanceof TypeError ? 0 : 500;
         const msg = err instanceof Error ? err.message : 'Could not save file';
         const errCode = isApiErr ? err.errorCode : undefined;
@@ -275,7 +275,7 @@ export function createV13PlatformTransport(config: PlatformTransportConfig): V13
     },
 
     async getTerminalWsUrl(): Promise<string> {
-      const base = '/api/v1/terminal/ws/cisf-ot-grid';
+      const base = '/api/v1/terminal/ws/ot-power-grid';
       const auth = await resolveWsAuth('terminal');
       const params = new URLSearchParams();
       if (assignmentId !== null && assignmentId !== undefined) {
