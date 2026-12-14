@@ -307,6 +307,7 @@ export const AvailableLabs: React.FC = () => {
     else if (id === 'kubernetes-drift-lab') navigate('/labs/kubernetes-drift-lab');
     else if (id === 'cloud-static-security-lab') navigate('/labs/cloud-static-security-lab');
     else if (id === 'vulnshop') navigate('/labs/vulnshop');
+    else if (id === 'postgres-expert') navigate('/labs/postgres-expert');
     else if (id === 'cisf-honeypot') navigate('/labs/cisf-honeypot');
     else if (id === 'ot-power-grid') navigate('/labs/ot-power-grid');
     else if (id === 'robolab-lime') openRoboticsLab('/labs/robolab-lime');
