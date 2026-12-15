@@ -59,7 +59,7 @@ export const MODULES = [
     roe: 'Safe scope: Read-only listening plus one authorized status poll (iec104-observe --gi). Do not send any breaker switching commands or touch firewall rules yet.',
     steps: [
       'Open Evidence -> Dispatch to read Raghav Menon and city callouts, then check your own network interfaces in the Terminal with ip addr and ss -tn.',
-      'Inspect /evidence/m1/live_tap.pcap with tshark (or Evidence -> IEC-104 Frames) to separate the primary SCADA master OA from decoy monitor traffic and identify both RTUs and poll_interval_s.',
+      'Inspect /evidence/m1/live_tap.pcap with tshark (or copy it into ~/workspace/ and open Evidence -> IEC-104 Frames) to separate the primary SCADA master OA from decoy monitor traffic and identify both RTUs and poll_interval_s.',
       'Run iec104-observe --gi in the Terminal to send one safe read-only roll call and capture your JSON output (src_port, timestamp_utc, cot_seen including 6, 7, 20).',
       'Save ~/workspace/station_inventory.json with responder_ip, master_ip, rtus (array of {ip, port, common_address} excluding decoys), poll_interval_s, and own_gi_frame ({src_port, timestamp_utc, cot_seen}), test with Practice, then click Submit module.',
     ],
@@ -88,8 +88,8 @@ export const MODULES = [
     scenario: 'Paper signal drawings were lost during a substation upgrade, so the team cannot tell which IEC-104 address number controls which breaker or meter. Decode the full station poll replies from RTU-1 and RTU-2 to rebuild the clean Common Address and IOA schedule (status Type 3, measurement Type 13, and Type 46 C_DC_NA_1 command IOAs) for all ten controllable assets while filtering out decoy polling.',
     roe: 'Safe scope: Read-only analysis of capture files and point lists plus one targeted bay read (iec104-observe --bay <BAY>). Run ioa-lint before submitting.',
     steps: [
-      'Read /evidence/m2/gi_full.pcap with tshark filtered by the primary master OA (or Evidence -> IEC-104 Frames) to extract breaker status (Type 3) and meter float (Type 13) IOAs.',
-      'Cross-check against /evidence/m2/rtu_point_catalogue.tsv to map Type 46 command_ioa for all 10 assets while excluding decoy Common Addresses.',
+      'Read /evidence/m2/gi_full.pcap with tshark filtered by the primary master OA (or copy it into ~/workspace/ and open Evidence -> IEC-104 Frames) to extract breaker status (Type 3) and meter float (Type 13) IOAs.',
+      'Cross-check against /evidence/m2/rtu_point_catalogue.tsv (its rows are positional: order_index N matches the Nth point of each TypeID that RTU sends, in wire order) to map Type 46 command_ioa for all 10 assets while excluding decoy Common Addresses.',
       'Run one targeted bay read in the Terminal using iec104-observe --bay <BAY> (for example, iec104-observe --bay BAY-01) and record own_bay_read ({asset_id, timestamp_utc, status_ioa}).',
       'Save ~/workspace/ioa_map.json (assets keyed by asset_id with {common_address, status_ioa, command_ioa, meas_ioa} plus own_bay_read), run ioa-lint, test with Practice, and click Submit module.',
     ],
@@ -145,10 +145,10 @@ export const MODULES = [
     artifacts: ['divergence.csv'],
     keyTerms: ['hmi', 'historian', 'apci', 'cot', 'dispatch-soe'],
     scenario: 'The hospital is running on diesel and water pumps have stopped, yet the Control Room HMI still insists every feeder is closed with zero alarms. Compare three independent views of the incident (Control Room capture, DMZ historian log, and passive field tap) and request a physical switchyard bay readout from Devika Nair to prove exactly when and where the screen stopped telling the truth.',
-    roe: 'Safe scope: Forensic comparison only. Record all graded timestamps in UTC (within +/-2.0 s). Use exact vantage values hmi or historian (plus optional uncompromised field_tap comparison rows) in divergence.csv.',
+    roe: 'Safe scope: Forensic comparison only. Record all graded timestamps in UTC (within +/-5.0 s). Use exact vantage values hmi or historian (plus optional uncompromised field_tap comparison rows) in divergence.csv.',
     steps: [
       'Compare /evidence/m4/cr_master.pcap, /evidence/m4/dmz_historian.jsonl, and /evidence/m4/field_sensor.pcap in the Terminal.',
-      'Isolate APCI sequence breaks, backward CP56Time2a timestamp skew, and spontaneous trip messages (COT=3) using tshark or Evidence -> IEC-104 Frames.',
+      'Isolate APCI sequence breaks, backward CP56Time2a timestamp skew, and spontaneous trip messages (COT=3) using tshark or Evidence -> IEC-104 Frames (copy the capture into ~/workspace/ first).',
       'Open Station -> Controls (or Evidence -> Dispatch, or run dispatchctl in the Terminal) to request a physical switchyard bay readout from Devika Nair, and pin key findings to Evidence -> Timeline.',
       'Save ~/workspace/divergence.csv with 3 to 9 rows and columns timestamp_utc,vantage,bay_id,reported_state,true_state,cp56_skew_s,suppressed_cot3,dispatch_bay_checked (using hmi or historian for blinded vantages, and OPEN,OPEN,0,false if including optional field_tap rows), test with Practice, and click Submit module.',
     ],
@@ -163,7 +163,7 @@ export const MODULES = [
       'Compare spontaneous COT=3 state transitions on /evidence/m4/field_sensor.pcap against what reached L3 Control Room; mark hmi/historian rows with suppressed_cot3=true and optional field_tap comparison rows with OPEN,OPEN,0,false.',
     ],
     rubric: [
-      'Divergence onset timestamp recorded in UTC within +/-2.0 s',
+      'Divergence onset timestamp recorded in UTC within +/-5.0 s',
       'Compromised vantage layer (hmi or historian) and skew classified',
       'Field bay readout corroborated with passive tap frames',
     ],
@@ -177,7 +177,7 @@ export const MODULES = [
     scenario: 'Now that you have proven the screen was blinded, prove the outage was deliberate. Isolate the unauthorized IEC-104 control session on the field tap, pair every Select and Execute breaker command it sent, match each IOA to the district it dropped, log the critical service countdowns, and send one benign contrast probe.',
     roe: 'Safe scope: Packet forensics plus one read-only contrast probe (iec104-observe --probe). Record exact IP, OA, CA, IOA, select_qoc, execute_qoc, and UTC execute_utc.',
     steps: [
-      'Inspect /evidence/m5/field_incident.pcap with tshark (or Evidence -> IEC-104 Frames) and filter for Type 46 control activations (COT=6) from the unauthorized source IP.',
+      'Inspect /evidence/m5/field_incident.pcap with tshark (or copy it into ~/workspace/ and open Evidence -> IEC-104 Frames) and filter for Type 46 control activations (COT=6) from the unauthorized source IP.',
       'Pair each Select (select_qoc "0x81") with its matching Execute (execute_qoc "0x01") per IOA and map each command_ioa using your Module 2 schedule.',
       'Read /evidence/m5/dispatch_summary.json (or Evidence -> Dispatch) for hospital_diesel_hours and water_reservoir_margin_hours, then run iec104-observe --probe in the Terminal and record own_probe_utc.',
       'Save ~/workspace/rogue_commands.json with rogue_src_ip, rogue_oa, commands ([{bay_id, common_address, type_id, command_ioa, select_qoc, execute_qoc, execute_utc}]), hospital_diesel_hours, water_reservoir_margin_hours, and own_probe_utc; run Practice and submit.',
