@@ -171,7 +171,7 @@ export function Workspace({ lab, dark, toggle }: { lab: Lab; dark: boolean; togg
     {lab.notice && <Alert retry={() => void refresh()} label="Check status">{lab.notice}</Alert>}
     {lab.prefsIssue && <Alert retry={() => void lab.writePrefs()}>{lab.prefsIssue}</Alert>}
     {invalidConfig && <div role="status" className="rg-state-notice">
-      <span>Fix and save <code>{configPath}</code> to use Ask and Checks.</span>
+      <span>{seat.message || <>Fix and save <code>{configPath}</code> to use Ask and Checks.</>}</span>
       <div className="rg-row">
         <button disabled={!!files.saving || files.detached} onClick={() => open(configPath)}>Edit file</button>
         {catalog.version === '1.0.1' && seat.active_config && <button disabled={locked || !!files.saving || !!files.dirty.length || files.detached} onClick={() => void change('reload')}>Retry load</button>}
