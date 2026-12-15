@@ -49,7 +49,7 @@ export function profileHint(sheet: Sheet, seat: Seat, menu?: ProfileMenu) {
     const name = titleOf(specific.id)
     if (!specific.available) return name + ' is unavailable. You can still read the instructions.'
     if (seat.status === 'running' && seat.retrieval_profile !== specific.id) {
-      return 'Save your files, end the seat and choose ' + name + ' to see which checks are available.'
+      return 'The practice check for this step runs on ' + name + '. Your saved files are kept: save, end the seat and start it on ' + name + ' to run it.'
     }
     if (seat.status === 'stopped' || seat.status === 'failed') return 'Choose ' + name + ' to see available checks for this exercise.'
   }

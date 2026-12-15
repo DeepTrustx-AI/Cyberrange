@@ -121,7 +121,7 @@ function Verification({ sheet, seat, files, client, checks, progress, verified, 
           {!!files.dirty.length && <p>Save every draft before you request a check.</p>}
           {checks.pending && <p role="status">Checking lab {checks.pending.exercise_id}. You can keep reading.</p>}
           {kind === 'Study' && <ReferenceStudy key={scope} id={sheet.id} {...{ client, seat, files, blocked, checks }} />}
-          {notebook && <NotebookLinks key={scope} id={sheet.id} {...{ client, seat, files, blocked }} />}
+          {notebook && <NotebookLinks key={seat.generation + ':' + seat.retrieval_profile} id={sheet.id} {...{ client, seat, files, blocked }} />}
           {preflight && <>
             <p>{preflights[sheet.id]}</p>
             {!configured && <p>Save <code>config/final.yaml</code> and choose Reload configuration in Brief first.</p>}
@@ -215,7 +215,7 @@ export function Brief(props: BriefProps) {
         </div>}
         {(sheet.id === '8.2' || sheet.id === '8.1') && seat.status === 'running' && <div className="rg-note">
           <strong>Active configuration</strong>
-          {catalog.version === '1.0.1' && seat.active_config ? <>
+          {catalog.version !== '1.0.0' && seat.active_config ? <>
             <p>{seat.stage === 'runtime_error' || seat.stage === 'configuration_unavailable' ? 'No configuration is ready.' : 'Seat reports config/' + seat.active_config + '.yaml.'} Save your edits, then reload to use the latest settings.</p>
             <button className="rg-button" disabled={props.locked || !!files.saving || !!files.dirty.length || files.detached} onClick={props.reload}>Reload configuration</button>
           </> : <p>This seat cannot confirm a configuration change. Saving <code>config/final.yaml</code> does not submit your work.</p>}

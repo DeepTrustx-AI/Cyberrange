@@ -174,12 +174,12 @@ export function Workspace({ lab, dark, toggle }: { lab: Lab; dark: boolean; togg
       <span>{seat.message || <>Fix and save <code>{configPath}</code> to use Ask and Checks.</>}</span>
       <div className="rg-row">
         <button disabled={!!files.saving || files.detached} onClick={() => open(configPath)}>Edit file</button>
-        {catalog.version === '1.0.1' && seat.active_config && <button disabled={locked || !!files.saving || !!files.dirty.length || files.detached} onClick={() => void change('reload')}>Retry load</button>}
+        {catalog.version !== '1.0.0' && seat.active_config && <button disabled={locked || !!files.saving || !!files.dirty.length || files.detached} onClick={() => void change('reload')}>Retry load</button>}
       </div>
     </div>}
     {runtimeError && <div role="status" className="rg-state-notice">
       <span>Retrieval is unavailable. Save your edits before retrying. Checks are paused.</span>
-      {catalog.version === '1.0.1' && <button disabled={locked || !!files.saving || !!files.dirty.length || files.detached} onClick={() => void change('reload')}>Retry runtime</button>}
+      {catalog.version !== '1.0.0' && <button disabled={locked || !!files.saving || !!files.dirty.length || files.detached} onClick={() => void change('reload')}>Retry runtime</button>}
     </div>}
     {active && !invalidConfig && !runtimeError && (editorOnly || seat.message) && <div className="rg-state-notice" role="status">
       <span>{seat.message || 'Editor only. The isolated runtime is unavailable.'}</span>

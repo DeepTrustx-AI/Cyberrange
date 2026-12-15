@@ -39,14 +39,26 @@ export function NotebookLinks({ id, client, seat, files, blocked }: {
     setBusy(true)
     setError('')
     setResult(undefined)
+    const read = (sent: string) => client.request<Readiness>('/notebook/readiness', {
+      method: 'POST', signal: controller.signal,
+      body: { exercise_id: id, workspace_revision: sent, runs: names },
+    })
     try {
-      const data = await client.request<Readiness>('/notebook/readiness', {
-        method: 'POST', signal: controller.signal,
-        body: { exercise_id: id, workspace_revision: revision, runs: names },
-      })
+      let sent = revision
+      let data: Readiness
+      try {
+        data = await read(sent)
+      } catch (e) {
+        if (!(e instanceof RagLabError && e.status === 409) || controller.signal.aborted) throw e
+        const fresh = await files.list()
+        if (controller.signal.aborted) return
+        if (!fresh?.workspace_revision || fresh.workspace_revision === sent) throw e
+        sent = fresh.workspace_revision
+        data = await read(sent)
+      }
       if (controller.signal.aborted) return
       if (data.exercise_id !== id || data.profile !== profile || data.provider !== 'mock' ||
-        data.workspace_revision !== revision || data.review !== 'human_required' ||
+        data.workspace_revision !== sent || data.review !== 'human_required' ||
         data.submitted !== false || data.credit !== false || !Array.isArray(data.runs) ||
         data.runs.length !== names.length || !data.runs.every((row, i) => row?.name === names[i]) ||
         !Array.isArray(data.linked) || !data.linked.every(value => typeof value === 'string') ||
@@ -82,7 +94,7 @@ export function NotebookLinks({ id, client, seat, files, blocked }: {
       <button className="rg-button" type="submit" disabled={blocked || busy || !valid || !revision}>{busy ? 'Reading links…' : 'Inspect saved links'}</button>
     </form>
     {error && <Alert>{error}</Alert>}
-    {result && !files.dirty.length && <div role="status" className="rg-block">
+    {result && result.workspace_revision === revision && !files.dirty.length && <div role="status" className="rg-block">
       <strong>{result.section_found ? (result.links === 'linked' ? 'Saved references found' : 'References incomplete') : 'Saved section missing or empty'}</strong>
       <p>{result.linked.length} linked · {result.required} required{result.linked.length ? ': ' + result.linked.join(', ') : '.'}</p>
       {result.selected && <p>Linked answers: {result.selected.below_one} scored below 1, {result.selected.perfect} scored 1, {result.selected.unavailable} unavailable.</p>}
