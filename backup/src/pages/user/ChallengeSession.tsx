@@ -21,10 +21,12 @@ import {
   CircleDot,
   Eye,
   FileText,
-  MessageSquareText
+  MessageSquareText,
+  Box
 } from 'lucide-react';
 import { parseApiErrorMessage } from '../../lib/api';
 import { requestConfirmation } from '../../lib/feedback';
+import { OtWater3DView } from '../../components/otWater/OtWater3DView';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -201,6 +203,7 @@ export const ChallengeSession: React.FC = () => {
   const [isFreeLab, setIsFreeLab] = useState(false);
   const unsyncedSecondsRef = useRef(0);
   const [score, setScore] = useState(0);
+  const [plantViewOpen, setPlantViewOpen] = useState(false);
 
   // Per-module solve state (from backend)
   const [solvedModules, setSolvedModules] = useState<Set<string>>(new Set());
@@ -1140,6 +1143,7 @@ export const ChallengeSession: React.FC = () => {
     <div className={`h-screen flex flex-col font-sans text-slate-800 dark:text-slate-100 transition-colors overflow-hidden ${
       isManagedOTLab ? 'bg-slate-50 dark:bg-slate-950' : 'bg-[#F8FAFC] dark:bg-slate-950'
     }`}>
+      {isOTWaterLab && <OtWater3DView open={plantViewOpen} onClose={() => setPlantViewOpen(false)} />}
       {/* Top Nav */}
       <header className={`h-16 border-b px-4 sm:px-6 flex items-center justify-between z-20 flex-shrink-0 ${
         isManagedOTLab
@@ -1192,6 +1196,17 @@ export const ChallengeSession: React.FC = () => {
               <Clock className="w-3.5 h-3.5 text-slate-400" />
               <span>Session: {formatTime(timeRemaining)}</span>
             </div>
+          )}
+          {isOTWaterLab && (
+            <button
+              type="button"
+              onClick={() => setPlantViewOpen(true)}
+              aria-label="Open 3D view"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-amber-300"
+            >
+              <Box className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">3D view</span>
+            </button>
           )}
           <button
             onClick={async () => {
