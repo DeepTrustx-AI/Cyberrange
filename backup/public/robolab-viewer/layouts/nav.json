@@ -46,6 +46,7 @@
         "/map": { "visible": true, "colorMode": "map", "alpha": 0.9 },
         "/global_costmap/costmap": { "visible": true, "colorMode": "costmap", "alpha": 0.3 },
         "/scan": { "visible": true, "pointSize": 5, "colorMode": "flat", "flatColor": "#ff4d6d" },
+        "/slam_toolbox/scan_visualization": { "visible": false },
         "/plan": { "visible": true, "type": "line", "lineWidth": 0.05, "gradient": ["#00e5ff", "#00e5ff"] },
         "/patrol/markers": { "visible": true },
         "/world/markers": { "visible": true }

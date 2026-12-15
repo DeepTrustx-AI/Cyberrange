@@ -101,6 +101,8 @@ test('Platform touchpoints register robolab-lime routes, skills radar tracks, ca
     '../public/robolab-viewer/layouts/base.json',
     '../public/robolab-viewer/layouts/camera.json',
     '../public/robolab-viewer/layouts/nav.json',
+    '../public/robolab-viewer/layouts/explore.json',
+    '../public/robolab-viewer/layouts/room.json',
     '../public/robolab-viewer/layouts/detection.json',
     '../public/robolab-viewer/layouts/manip.json',
   ]) {
@@ -287,10 +289,18 @@ test('Robolab types and API client enforce allowlists, ws-tickets, and result no
 
   const mod = await loadRobolabApiModules();
 
-  for (const layout of ['base.json', 'camera.json', 'nav.json', 'detection.json', 'manip.json']) {
+  for (const layout of ['base.json', 'camera.json', 'nav.json', 'explore.json', 'room.json', 'detection.json', 'manip.json']) {
     assert.equal(mod.isAllowedLichtblickLayout(layout), true);
   }
   assert.equal(mod.isAllowedLichtblickLayout('https://evil.example/a.json'), false);
+  assert.equal(mod.resolveLabLayout('nav.json', 's5'), 'explore.json');
+  for (const lab of ['a3', 'a4', 'a5']) {
+    assert.equal(mod.resolveLabLayout('nav.json', lab), 'room.json');
+    assert.equal(mod.resolveLabLayout('manip.json', lab), 'manip.json');
+  }
+  for (const lab of ['s1', 's2', 's3', 's4', 'a1', 'a2']) {
+    assert.equal(mod.resolveLabLayout('nav.json', lab), 'nav.json');
+  }
   assert.equal(mod.isAllowedLichtblickLayout('../base.json'), false);
 
   assert.equal(mod.isAllowedRobolabWorkspaceFile('a3', 'labs/a3/pick_place.py'), true);

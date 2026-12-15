@@ -13,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Play,
+  TerminalSquare,
   RefreshCw,
   RotateCcw,
   Send,
@@ -24,7 +25,6 @@ import { Mascot } from '../mascot/Mascot';
 import { SegmentedBar } from '../ui/SegmentedBar';
 import { StuckHints } from '../workspace/StuckHints';
 import { CLAY } from '../three/clay';
-import { useCountUp } from '../../hooks/useCountUp';
 import { liteMode } from '../../utils/webgl';
 import { compareResultsNewestFirst } from './api';
 import { ROBOLAB_GLOSSARY_BY_ID } from './content/glossary';
@@ -35,6 +35,7 @@ import type {
   RobolabLimitItem,
   RobolabMissionTab,
   RobolabResultRecord,
+  RobolabRunKind,
 } from './types';
 
 const CONFETTI_COLORS = [CLAY.peach, CLAY.mint, CLAY.butter, CLAY.sky, CLAY.blush];
@@ -169,7 +170,6 @@ function DockedClearedCard({
   onNext: (() => void) | null;
   onDismiss: () => void;
 }) {
-  const animatedScore = useCountUp(score, 850);
   const reduced = useMemo(
     () =>
       liteMode() ||
@@ -240,7 +240,7 @@ function DockedClearedCard({
       </h3>
       <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{labTitle}</p>
       <p className="mt-2 font-display text-3xl font-extrabold tabular text-slate-900 dark:text-white">
-        {animatedScore}
+        {score}
         <span className="text-lg font-semibold text-slate-400">/{maxScore}</span>
       </p>
 
@@ -442,7 +442,7 @@ export function MissionPanel({
     }
   };
 
-  const handleRunCommandGuarded = (cmd: string, kind: 'practice' | 'graded') => {
+  const handleRunCommandGuarded = (cmd: string, kind: RobolabRunKind) => {
     const now = performance.now();
     if (now - actionLockRef.current < 400) return;
     actionLockRef.current = now;
@@ -688,7 +688,14 @@ export function MissionPanel({
                         <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
                           {step.body}
                         </p>
-                        {(step.file || step.command) && (
+                        {step.details && step.details.length > 0 && (
+                          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm leading-6 text-slate-600 marker:text-brand-500 dark:text-slate-300">
+                            {step.details.map((detail) => (
+                              <li key={detail}>{detail}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {(step.file || step.command || step.shell) && (
                           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                             {step.file && (
                               <button
@@ -721,6 +728,18 @@ export function MissionPanel({
                                 <span>{step.command}</span>
                               </button>
                             )}
+                            {step.shell && (
+                              <button
+                                type="button"
+                                disabled={!canRunCheck}
+                                title="Type this command into the terminal"
+                                onClick={() => handleRunCommandGuarded(step.shell!, 'shell')}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 font-mono text-xs font-medium text-emerald-900 hover:bg-emerald-100/70 disabled:opacity-45 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
+                              >
+                                <TerminalSquare className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                <span>{step.shell}</span>
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -729,6 +748,19 @@ export function MissionPanel({
                 ))}
               </ol>
             </section>
+
+            {lab.checkRules && lab.checkRules.length > 0 && (
+              <section aria-labelledby="robolab-check-rules-heading">
+                <h3 id="robolab-check-rules-heading" className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  What the check requires
+                </h3>
+                <ul className="mt-2 list-disc space-y-1 rounded-2xl border border-slate-200/90 bg-slate-50/70 py-3 pl-8 pr-3.5 text-sm leading-6 text-slate-700 marker:text-brand-500 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-200">
+                  {lab.checkRules.map((rule) => (
+                    <li key={rule}>{rule}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             <section aria-label="Key robotics terms">
               <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -1091,7 +1123,7 @@ export function MissionPanel({
           />
         )}
 
-        {clearedBanner && !grading.active && seatStatus !== 'FROZEN' && (
+        {clearedBanner && clearedBanner.lab === labCode && !grading.active && seatStatus !== 'FROZEN' && (
           <DockedClearedCard
             labTitle={getRobolabLabContent(clearedBanner.lab).title}
             score={clearedBanner.score}
@@ -1106,7 +1138,7 @@ export function MissionPanel({
         )}
       </div>
 
-      {activeTab === 'brief' && (
+      {(activeTab === 'brief' || activeTab === 'checks' || activeTab === 'attempts') && (
         <div
           aria-label="Run checks footer"
           className="shrink-0 border-t border-slate-200 bg-white/95 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/95"

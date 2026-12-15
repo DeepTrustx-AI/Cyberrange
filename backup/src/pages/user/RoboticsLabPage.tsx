@@ -73,6 +73,7 @@ import type {
   RobolabModuleCode,
   RobolabPreferences,
   RobolabResultRecord,
+  RobolabRunKind,
   RobolabSessionInfo,
   RobolabSlotMap,
   RobolabTerminalTab,
@@ -240,6 +241,7 @@ export const RoboticsLabPage: React.FC = () => {
   const passedRef = useRef<string[]>(passedModules);
   passedRef.current = passedModules;
   const gradingActiveRef = useRef<boolean>(grading.active);
+  const lastCheckErrorRef = useRef<string>('');
   gradingActiveRef.current = grading.active;
   const syncingResultsRef = useRef<boolean>(false);
   const syncAgainRef = useRef<{ lab?: RobolabModuleCode } | null>(null);
@@ -611,13 +613,24 @@ export const RoboticsLabPage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [coldOpenVisible, confirmKind, focusMode, glossaryOpen, tourOpen]);
 
+  const prevFocusModeRef = useRef<RobolabFocusMode>(focusMode);
+  useEffect(() => {
+    const prev = prevFocusModeRef.current;
+    prevFocusModeRef.current = focusMode;
+    if (prev !== '3d' || focusMode === '3d' || terminalTab !== 'terminal') return;
+    if (isEditableElement(document.activeElement)) return;
+    const frame = requestAnimationFrame(() => terminalRef.current?.focusTerminal());
+    return () => cancelAnimationFrame(frame);
+  }, [focusMode, terminalTab]);
+
   const handleStartSeat = useCallback(
     async (targetLab: RobolabModuleCode = activeLab) => {
       if (
         actionInFlightRef.current.start ||
         actionInFlightRef.current.stop ||
         starting ||
-        stopping
+        stopping ||
+        switchingToLab !== null
       ) {
         return;
       }
@@ -648,7 +661,7 @@ export const RoboticsLabPage: React.FC = () => {
         if (mountedRef.current) setStarting(false);
       }
     },
-    [activeLab, api, assignmentId, navigate, starting, stopping],
+    [activeLab, api, assignmentId, navigate, starting, stopping, switchingToLab],
   );
 
   const handleStopSeat = useCallback(async () => {
@@ -766,7 +779,7 @@ export const RoboticsLabPage: React.FC = () => {
   }, []);
 
   const handleRunMissionCommand = useCallback(
-    (cmd: string, kind: 'practice' | 'graded') => {
+    (cmd: string, kind: RobolabRunKind) => {
       const now = performance.now();
       if (now - actionInFlightRef.current.runCmdAt < 400) return;
       if (gradingActiveRef.current) return;
@@ -793,6 +806,11 @@ export const RoboticsLabPage: React.FC = () => {
   const handleGradingStarted = useCallback((info: ParsedSeatCheckCommand) => {
     gradingActiveRef.current = true;
     setClearedBanner(null);
+    const staleCheckError = lastCheckErrorRef.current;
+    if (staleCheckError) {
+      lastCheckErrorRef.current = '';
+      setErrorBanner((prev) => (prev === staleCheckError ? '' : prev));
+    }
     setGrading((prev) => ({
       ...prev,
       active: true,
@@ -830,8 +848,6 @@ export const RoboticsLabPage: React.FC = () => {
         active: false,
         startedAt: null,
         cooldownUntil: outcome.inconclusive ? prev.cooldownUntil : Date.now() + 60_000,
-        lastPracticeVerdict:
-          prev.lastPracticeVerdict?.lab === outcome.lab ? null : prev.lastPracticeVerdict,
       }));
       setMissionTab('checks');
       void handleSyncResults(outcome.lab);
@@ -849,10 +865,29 @@ export const RoboticsLabPage: React.FC = () => {
       cooldownUntil:
         cooldownSec > 0 ? Date.now() + cooldownSec * 1000 : prev.cooldownUntil,
     }));
+    lastCheckErrorRef.current = reason;
     setErrorBanner(reason);
   }, []);
 
   const currentSeatLab = sessionModule ?? switchingToLab ?? activeLab;
+  const seatForOtherLab =
+    switchingToLab === null &&
+    sessionModule !== null &&
+    sessionModule !== activeLab &&
+    (seatStatus === 'QUEUED' || seatStatus === 'PROVISIONING' || seatStatus === 'RUNNING' || seatStatus === 'FROZEN');
+
+  const handleReturnToSeatLab = () => {
+    if (!sessionModule) return;
+    dismissOpenPopovers();
+    setActiveLab(sessionModule);
+    setClearedBanner(null);
+    navigate(
+      assignmentId
+        ? `/labs/robolab-lime/${sessionModule}?assignment_id=${assignmentId}`
+        : `/labs/robolab-lime/${sessionModule}`,
+      { replace: true },
+    );
+  };
 
   const handleSelectLabFromSwitcher = (nextLab: RobolabModuleCode) => {
     dismissOpenPopovers();
@@ -1694,6 +1729,36 @@ export const RoboticsLabPage: React.FC = () => {
           </div>
         )}
 
+        {seatForOtherLab && sessionModule && (
+          <div
+            role="alert"
+            className="mx-3 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300/90 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/45 dark:text-amber-100 sm:mx-4"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <span>
+                Your running seat is for {sessionModule.toUpperCase()}, but this page is {activeLab.toUpperCase()}. Checks for {activeLab.toUpperCase()} will not run in it.
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setConfirmKind({ type: 'switch-lab', target: activeLab })}
+                className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-900/40 dark:text-amber-100 dark:hover:bg-amber-900/60"
+              >
+                Switch seat to {activeLab.toUpperCase()}
+              </button>
+              <button
+                type="button"
+                onClick={handleReturnToSeatLab}
+                className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-900/40 dark:text-amber-100 dark:hover:bg-amber-900/60"
+              >
+                Back to {sessionModule.toUpperCase()}
+              </button>
+            </div>
+          </div>
+        )}
+
         {switchingToLab && (
           <div
             role="status"
@@ -1764,7 +1829,7 @@ export const RoboticsLabPage: React.FC = () => {
                 onSyncResults={() => void handleSyncResults(activeLab)}
                 syncingResults={syncingResults}
                 onStartSeat={() => void handleStartSeat(activeLab)}
-                startingSeat={starting}
+                startingSeat={starting || switchingToLab !== null}
                 collapsed={missionCollapsed}
                 onToggleCollapse={() => setMissionCollapsed((v) => !v)}
                 dragHandle={dragHandle}
@@ -1774,6 +1839,7 @@ export const RoboticsLabPage: React.FC = () => {
               <LichtblickStage
                 key={sessionGen || 'standby'}
                 labCode={activeLab}
+                pendingLabCode={switchingToLab}
                 userId={user?.id ?? null}
                 seatStatus={seatStatus}
                 frozenBy={frozenBy}
@@ -1783,8 +1849,11 @@ export const RoboticsLabPage: React.FC = () => {
                 onThawSeat={() => void handleThawSeat()}
                 thawing={thawing}
                 onStartSeat={() => void handleStartSeat(activeLab)}
-                startingSeat={starting}
+                startingSeat={starting || switchingToLab !== null}
                 mintFoxgloveUrl={mintFoxgloveUrl}
+                mintTerminalWsUrl={mintTerminalWsUrl}
+                isGrading={grading.active}
+                onUserActivity={handleUserActivity}
                 pointerShieldActive={draggingGrid}
                 previewStandin={previewStandin}
                 compactHeader={layoutPreset === 'three-col'}
@@ -1881,7 +1950,7 @@ export const RoboticsLabPage: React.FC = () => {
                 ? 'All submitted scores stay recorded in CyberRange. Unsaved files inside the seat container are discarded when the seat stops.'
                 : confirmKind.type === 'reset-workspace'
                   ? 'Running seat-reset backs up your current folder before restoring clean starter files for this lab.'
-                  : `Switching active seats will drain your latest scores, stop ${currentSeatLab.toUpperCase()}, and boot a fresh seat for ${confirmKind.target.toUpperCase()}.`}
+                  : `This stops ${currentSeatLab.toUpperCase()} and boots a fresh seat for ${confirmKind.target.toUpperCase()}, which takes about a minute. All submitted scores stay recorded in CyberRange. Unsaved files inside the seat container are discarded when the seat stops.`}
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
