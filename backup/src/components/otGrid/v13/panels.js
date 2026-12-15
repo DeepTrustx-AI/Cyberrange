@@ -456,7 +456,7 @@ export function renderFrameAnatomy(listEl, detailEl, frames, filterText, selecte
   if (!filtered.length) {
     const emptyText = q
       ? 'No matching captured IEC-104 frames available for this filter.'
-      : 'No captured frames loaded yet. Save a filtered .pcap in ~/workspace/ or view live tap after removing the replay shim.';
+      : 'No captured frames loaded yet. Copy or save a .pcap into ~/workspace/ (for example cp /evidence/m1/live_sample.pcap ~/workspace/), or view the live tap after removing the replay shim.';
     listEl.innerHTML = `<div class="muted-empty">${escHtml(emptyText)}</div>`;
     detailEl.innerHTML = '<div class="muted-empty">Select a frame on the left to inspect APCI, ASDU, IOAs, and CP56Time2a fields.</div>';
     return;

@@ -1302,6 +1302,12 @@ function renderBriefAndChecks() {
     : `Module ${m.num} of 10 · ${m.pts} points (pass ${m.pass}) · ${m.time} · Artifact: ${artDisp}`;
   document.getElementById('brief-scenario').textContent = m.scenario;
   document.getElementById('brief-roe').textContent = m.roe;
+  const briefGuide = document.getElementById('brief-guide');
+  if (briefGuide) {
+    briefGuide.textContent = m.isFullOp
+      ? 'Field guides for every module: run ls /docs/modules in the Terminal.'
+      : `Field guide: run cat /docs/modules/${m.contractId}.md in the Terminal for what every field in ${m.artifact.replace('~/workspace/', '')} means, with a worked example. Practice has no wait. After a failed Submit, the next one opens after a short wait: 15 s, then 1 min, then 5 min (the wait resets after 30 min).`;
+  }
   document.getElementById('brief-steps').innerHTML = m.steps.map((s) => `<li>${escHtml(s)}</li>`).join('');
 
   document.getElementById('hint-1').textContent = m.hints[0] || '';
@@ -2392,10 +2398,25 @@ function hideEditorConflict() {
   el.editorConflictBar?.classList.add('is-hidden');
 }
 
+// Leaving one workspace file for another: keep any unsaved text as the old
+// file's draft, then empty the editor so that text is never shown, saved or
+// submitted under the new file's name.
+function releaseEditorBuffer(nextFile) {
+  if (!state.editorLoadedFile || state.editorLoadedFile === nextFile) return;
+  stashCurrentEditorDraft();
+  state.editorLoadSeq += 1;
+  state.editorDirty = false;
+  state.editorLoadedFile = null;
+  state.editorLoadedMtime = null;
+  el.editorText.value = '';
+  el.editorStatus.textContent = '';
+  updateEditorGutter();
+}
+
 function syncEditorFileSelector(m = getMod()) {
   const list = getModuleArtifacts(m);
   if (!list.includes(state.editorFile)) {
-    stashCurrentEditorDraft();
+    releaseEditorBuffer(list[0]);
     state.editorFile = list[0];
   }
   if (!el.editorFileSelect) return;
@@ -2432,6 +2453,7 @@ async function loadEditorFile(fnameOrModId, forceDisk = false) {
   const fname = String(fnameOrModId || '').includes('.')
     ? String(fnameOrModId)
     : getActiveEditorFilename(getMod(fnameOrModId));
+  releaseEditorBuffer(fname);
   state.editorFile = fname;
   updateEditorHeaderLabels(fname);
   hideEditorConflict();
@@ -2740,7 +2762,9 @@ async function runLiveEvaluation(isSubmit) {
     el.bannerTitle.textContent = alreadyRunning
       ? `Verification already in progress (${retry} s)`
       : `Cooldown active (${retry} s remaining)`;
-    el.bannerDetail.textContent = msg || 'Wait for module cooldown before retrying.';
+    el.bannerDetail.textContent = alreadyRunning
+      ? (msg || 'Wait for the active check to finish.')
+      : 'After a failed Submit, the next one opens after a short wait (15 s, then 1 min, then 5 min). Use Practice meanwhile; it has no wait.';
     el.btnNextMod.classList.add('is-hidden');
     setTab('checks');
     return;
@@ -3614,9 +3638,9 @@ function wireEvents() {
     void saveEditorFile(true);
   });
   el.editorFileSelect?.addEventListener('change', () => {
-    stashCurrentEditorDraft();
     const nextFile = el.editorFileSelect.value;
     if (nextFile) {
+      releaseEditorBuffer(nextFile);
       state.editorFile = nextFile;
       void loadEditorFile(nextFile, false);
     }

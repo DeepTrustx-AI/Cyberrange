@@ -471,6 +471,15 @@ export class TourController {
   }
 
   _wireListeners() {
+    if (this.bubbleEl) {
+      // Safety net: if the coach bubble closes by any route other than endTour,
+      // never leave the dimming spotlight behind.
+      this.bubbleEl.addEventListener('toggle', (e) => {
+        if (e.newState === 'closed' && !this._disposed && this.mode && this.mode !== 'mobile') {
+          this.endTour(false);
+        }
+      });
+    }
     if (this.guideBtnEl) {
       this.guideBtnEl.addEventListener('click', () => {
         if (this.guideMenuEl && this.guideMenuEl.matches(':popover-open')) {
@@ -1154,6 +1163,10 @@ export class TourController {
       this._closePopover(this.bubbleEl);
       this.mode = 'mobile';
       this._renderMobileDeck();
+      return;
+    }
+    if (this.bubbleEl && typeof this.bubbleEl.matches === 'function' && !this.bubbleEl.matches(':popover-open')) {
+      this._hideSpotlight();
       return;
     }
     const target = resolveTarget(this.activeItem.targets);

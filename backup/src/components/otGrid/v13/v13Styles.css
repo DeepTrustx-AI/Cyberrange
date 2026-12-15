@@ -2620,3 +2620,10 @@ html.dark .cg-v13-root .tab-btn.is-active { background: var(--peach-100); border
 .cg-v13-root .inline-grip-badge svg {
   display: inline-block;
 }
+
+.cg-v13-root .brief-guide {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted, inherit);
+}

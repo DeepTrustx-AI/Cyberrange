@@ -264,7 +264,7 @@
       "debriefHeading": "What really happened",
       "debriefLines": [
         "You calculated each switching step's cold-load surge against this station's seeded ratings and executed controlled two-step switching with critical Tier 1 services first.",
-        "Every feeder came back online without tripping overcurrent, voltage, or underfrequency protection, holding cleanly inside the 49.90 to 50.05 Hz band.",
+        "Every feeder came back online, and the station then held inside the 49.90 to 50.05 Hz band, the 0.95 to 1.05 p.u. voltage band and the transformer limit for the full 30 s check.",
         "Hospital and water works load transferred cleanly off emergency backup, and Suryanagar's districts are lit again."
       ],
       "realWorldNote": "After extended outages, substation black-start procedures pace feeder closings carefully because cold-load pickup surges can trip transformers or islanded generators."
