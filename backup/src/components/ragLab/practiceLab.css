@@ -1,0 +1,48 @@
+.rg-guided {
+  margin-block: 18px;
+  padding-block: 1px 14px;
+  border-block: 1px solid var(--rg-border);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.rg-guided-option { display: grid; gap: 5px; margin-block: 12px; font-weight: 650 }
+.rg-guided-option select {
+  font: inherit;
+  color: inherit;
+  font-weight: 500;
+  background: var(--rg-panel);
+  border: 1px solid var(--rg-border);
+  border-radius: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding-inline: 9px;
+}
+.rg-guided-preview {
+  padding: 12px;
+  border-inline-start: 3px solid var(--rg-accent);
+  background: var(--rg-soft);
+}
+.rg-guided-preview p { margin-block: 6px 0 }
+.rg-guided-results .rg-table { max-height: 340px; overflow: auto; overscroll-behavior: contain }
+.rg-guided-results .rg-table table { width: 100%; border-collapse: collapse }
+.rg-guided-results .rg-table :is(th,td) {
+  text-align: start;
+  white-space: normal;
+  min-width: 7ch;
+  max-width: 27ch;
+  vertical-align: top;
+  padding: 8px;
+  line-height: 1.5;
+}
+.rg-guided-results .rg-table thead th { position: sticky; top: 0; background: var(--rg-panel) }
+.rg-guided-results .rg-table tbody th { font-weight: 560 }
+.rg-guided-results .rg-table tr:nth-child(even) { background: var(--rg-soft) }
+.rg-guided-results .rg-table :is(td,th):has(+ *) { border-inline-end: 1px solid var(--rg-border) }
+.rg-guided-results .rg-block { margin-top: 12px }
+.rg-guided-results .rg-block p { font-size: 14px; margin-block: 8px }
+.rg-guided-count { font-size: 13px; margin-bottom: 0 }
+@media (max-width: 600px) {
+  .rg-guided button { min-height: 44px; white-space: normal }
+  .rg-guided-option select { min-height: 44px; font-size: 16px }
+}

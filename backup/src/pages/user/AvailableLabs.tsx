@@ -7,6 +7,7 @@ import type { CartItem } from '../../types/cart';
 import { SegmentedBar } from '../../components/ui/SegmentedBar';
 import { categoryMeta } from '../../utils/labMeta';
 import { labPath } from '../../utils/labRoutes';
+import { ragEnabled } from '../../utils/ragFeature';
 import { LabCardMedia } from '../../components/art/LabCardMedia';
 import { LabPreviewSheet, type PreviewLab } from '../../components/labs/LabPreviewSheet';
 import { ContinueRow, type RowLab } from '../../components/labs/CatalogueRows';
@@ -160,7 +161,7 @@ export const AvailableLabs: React.FC = () => {
       });
       // Filter out internal labs (puzzle labs now show as a normal card, not excluded)
       setLabs(normalized.filter(l =>
-        !l.id.toLowerCase().includes('techcorp')
+        !l.id.toLowerCase().includes('techcorp') && (l.id !== 'rag-lab' || ragEnabled)
       ));
     } catch {
       setLabs([]);
@@ -298,6 +299,10 @@ export const AvailableLabs: React.FC = () => {
   /* ─── Navigate to lab session ─────────────────────────────── */
   const launchLab = (lab: Lab) => {
     const id = lab.id.toLowerCase().replace(/[\s_-]+/g, '-');
+    if (ragEnabled && id === 'rag-lab') {
+      navigate(labPath(id));
+      return;
+    }
     if (id === 'linux-security-workshop') navigate('/labs/linux-security-workshop');
     else if (id === 'race-conditions-lab') navigate('/labs/race-conditions-lab');
     else if (id === 'linux-sysadmin-lab') navigate('/labs/linux-sysadmin');
