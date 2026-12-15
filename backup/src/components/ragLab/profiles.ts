@@ -19,7 +19,7 @@ export async function loadProfiles(client: Client, signal?: AbortSignal) {
 export function validatePracticeSeat(seat: Seat, expected?: { profile: RetrievalProfile; epoch: number }) {
   if (seat.status !== 'running') return
   if (!seat.generation || !isProfile(seat.retrieval_profile) || seat.generation_mode !== 'mock' || seat.profile !== 'sample' ||
-    !Number.isSafeInteger(seat.profile_epoch) || (seat.profile_epoch ?? 0) < 1 || seat.capabilities?.verify || seat.capabilities?.submit ||
+    !Number.isSafeInteger(seat.profile_epoch) || (seat.profile_epoch ?? 0) < 1 || seat.capabilities?.verify ||
     (expected && (seat.retrieval_profile !== expected.profile || seat.profile_epoch !== expected.epoch + 1))) {
     throw new RagLabError(409, 'Could not confirm the current practice seat. Check the seat status before continuing.')
   }

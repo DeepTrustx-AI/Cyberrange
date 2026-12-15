@@ -45,7 +45,8 @@ export function MapDialog({ catalog, sheet, verified, progress, seat, close, cho
 
 function CheckReceipt({ entry, seat, revision }: { entry: Check; seat: Seat; revision?: string }) {
   const scoped = (isProfile(entry.retrieval_profile) && Number.isSafeInteger(entry.profile_epoch) &&
-    (entry.profile_epoch ?? 0) > 0 && typeof entry.workspace_revision === 'string' && !!entry.workspace_revision && entry.mode === 'practice')
+    (entry.profile_epoch ?? 0) > 0 && typeof entry.workspace_revision === 'string' && !!entry.workspace_revision &&
+    (entry.mode === 'practice' || (entry.mode === 'submit' && entry.exercise_id === '8.2')))
   const same = sameSeat(entry, seat) && !!revision && entry.workspace_revision === revision
   const recorded = isProfile(entry.retrieval_profile) && entry.proof_verified === true && scoped
     ? titleOf(entry.retrieval_profile) : null

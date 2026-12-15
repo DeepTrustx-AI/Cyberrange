@@ -64,8 +64,10 @@ export function useChecks(client: Client, files: Files, progress: Progress, relo
 
   async function run(exercise: string, mode: CheckMode | 'report', selected?: string, submission?: SourceSubmission | StudySubmission | { evaluation: 'public44' }, expectedRevision?: string) {
     if (busy.current || pending || !client.generation || files.dirty.length || files.saving || files.detached) return
-    if ((mode !== 'practice' || seat.status !== 'running' || !seat.practice_exercises?.includes(exercise) ||
-      !seat.capabilities.practice || seat.generation_mode !== 'mock')) {
+    const allowed = mode === 'practice'
+      ? !!seat.capabilities.practice && !!seat.practice_exercises?.includes(exercise)
+      : mode === 'submit' && exercise === '8.2' && !!seat.capabilities.submit
+    if (!allowed || seat.status !== 'running' || seat.generation_mode !== 'mock') {
       setError('That action is unavailable in this practice seat.')
       return
     }
@@ -78,7 +80,7 @@ export function useChecks(client: Client, files: Files, progress: Progress, relo
       if (scope.current !== client) return
       if (!revision) throw new RagLabError(409, 'Refresh the file list before requesting a check.')
       if (expectedRevision && revision !== expectedRevision) throw new RagLabError(409, 'Your files have changed. Open the comparison again for this revision.')
-      const body = {
+      const body = mode === 'submit' ? { workspace_revision: revision } : {
         mode, exercise_id: exercise, workspace_revision: revision,
         ...(exercise === '0.1' && selected ? { selected_chunk_id: selected } : {}),
         ...(submission ? { submission } : {}),
@@ -86,7 +88,7 @@ export function useChecks(client: Client, files: Files, progress: Progress, relo
       const key = mode + JSON.stringify(body)
       if (!nonce.current || nonce.current.key !== key) nonce.current = { key, value: crypto.randomUUID() }
       issued = true
-      const next = await client.request<Check>('/checks', {
+      const next = await client.request<Check>(mode === 'submit' ? '/submissions' : '/checks', {
         method: 'POST', body, nonce: nonce.current.value, timeout: 40000,
       })
       if (scope.current !== client) return
