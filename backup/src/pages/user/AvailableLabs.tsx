@@ -305,6 +305,7 @@ export const AvailableLabs: React.FC = () => {
     else if (id === 'cryptography-lab') navigate('/labs/cryptography-lab/session/sess-crypto-01');
     else if (id === 'compliance-portal') navigate('/labs/compliance-portal/session/sess-compliance-01');
     else if (id === 'kubernetes-drift-lab') navigate('/labs/kubernetes-drift-lab');
+    else if (id === 'kubernetes-workshop') navigate('/labs/kubernetes-workshop');
     else if (id === 'cloud-static-security-lab') navigate('/labs/cloud-static-security-lab');
     else if (id === 'vulnshop') navigate('/labs/vulnshop');
     else if (id === 'cisf-honeypot') navigate('/labs/cisf-honeypot');
