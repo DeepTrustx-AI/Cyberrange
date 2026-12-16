@@ -217,6 +217,7 @@ export function Brief(props: BriefProps) {
           <strong>Active configuration</strong>
           {catalog.version !== '1.0.0' && seat.active_config ? <>
             <p>{seat.stage === 'runtime_error' || seat.stage === 'configuration_unavailable' ? 'No configuration is ready.' : 'Seat reports config/' + seat.active_config + '.yaml.'} Save your edits, then reload to use the latest settings.</p>
+            {(seat.stage === 'runtime_error' || seat.stage === 'configuration_unavailable') && seat.message && <p role="status">{seat.message}</p>}
             <button className="rg-button" disabled={props.locked || !!files.saving || !!files.dirty.length || files.detached} onClick={props.reload}>Reload configuration</button>
           </> : <p>This seat cannot confirm a configuration change. Saving <code>config/final.yaml</code> does not submit your work.</p>}
         </div>}

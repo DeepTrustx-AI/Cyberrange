@@ -53,12 +53,15 @@ export function profileHint(sheet: Sheet, seat: Seat, menu?: ProfileMenu) {
     }
     if (seat.status === 'stopped' || seat.status === 'failed') return 'Choose ' + name + ' to see available checks for this exercise.'
   }
-  const model = seat.status === 'running' && !!seat.capabilities?.model
+  const running = seat.status === 'running'
+  const model = running && !!seat.capabilities?.model
   if (['0.3', '1.4', '4.2', '4.3', '6.3'].includes(sheet.id)) {
     return model ? 'This step uses the lab model. Keep a terminal open while you run it; calls count toward your allowance.'
-      : 'This step needs a language model. You can try the offline examples, but leave model results pending.'
+      : running ? 'This step needs a language model. You can try the offline examples, but leave model results pending.'
+        : 'This step uses the lab model. Start a seat to see whether it is available.'
   }
-  if (sheet.id === '0.1') return model ? 'The check uses the offline baseline. Try the same question with the lab model in the terminal.' : 'Use the offline checks. A live model connection is not available here.'
+  if (sheet.id === '0.1') return model ? 'The check uses the offline baseline. Try the same question with the lab model in the terminal.'
+    : running ? 'Use the offline checks. A live model connection is not available here.' : 'Start a seat to run the checks and see whether the lab model is available.'
   if (sheet.id === '4.1') return model ? 'Test your parser locally, then try the model rewrite in the terminal.' : 'Test your parser locally. The model rewrite is unavailable in this seat.'
   if (sheet.id === '1.1') return 'The curated set is a selection, not the full manual. Record the collection you used.'
   if (sheet.id === '8.2') return 'The preflight uses public questions. Submit runs the hidden evaluation on your saved configuration.'
