@@ -169,6 +169,22 @@
 .rg-source .rg-button { justify-self: start; max-width: 100%; white-space: normal }
 .rg-source .rg-file-chip { white-space: normal; max-width: 100%; overflow-wrap: anywhere }
 .rg-receipt, .rg-note, .rg-answer { background: var(--rg-soft); padding: 14px; border-radius: 14px; margin: 15px 0; border: 1px solid var(--rg-border) }
+.rg-key-dialog { width: min(520px, calc(100vw - 32px)) }
+.rg-key-state { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rg-border); background: var(--rg-soft) }
+.rg-key-state.rg-key-on { border-color: var(--rg-success) }
+.rg-key-form { display: grid; gap: 12px }
+.rg-key-form > p { margin: 0 }
+.rg-key-form label { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 610 }
+.rg-key-form input { min-width: 0; background: var(--rg-soft); border: 1px solid var(--rg-border); border-radius: 12px; padding: 9px 12px; font: 14px var(--font-mono) }
+.rg-key-form input[readonly] { opacity: .72 }
+.rg-key-form small { margin-top: -6px; opacity: .8 }
+.rg-key-form .rg-actions { margin-top: 4px }
+.rg-root .rg-dialog .rg-key-only { margin: -4px 0 0; color: var(--rg-danger); font-size: 13px }
+.rg-root .rg-dialog .rg-key-error { color: var(--rg-danger); font-weight: 610 }
+.rg-key-warn { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rg-danger); background: color-mix(in oklch, var(--rg-danger) 10%, var(--rg-panel)); color: var(--rg-danger); font-size: 13px }
+.rg-root .rg-dialog .rg-key-warn :is(p, li) { margin: 0; color: var(--rg-danger) }
+.rg-key-warn ul { margin: 6px 0 8px; padding-left: 18px; display: grid; gap: 3px; list-style: disc }
+.rg-key-active svg { color: var(--rg-success) }
 .rg-receipt [data-result] { font-size: 13px; font-weight: 645; text-transform: capitalize }
 .rg-receipt [data-result=passed] { color: var(--rg-success) }
 .rg-receipt [data-result=failed] { color: var(--rg-danger) }
@@ -290,7 +306,7 @@
   .rg-file-header { gap: 3px; padding: 5px }
   .rg-file-header code { min-width: 0 }
   .rg-file-header > span { font-size: 10px }
-  .rg-root .rg-source :is(input,select,textarea), .rg-root .rg-evidence input:not([type=checkbox]), .rg-root .rg-search input { font-size: 16px }
+  .rg-root .rg-source :is(input,select,textarea), .rg-root .rg-evidence input:not([type=checkbox]), .rg-root .rg-search input, .rg-root .rg-key-form input { font-size: 16px }
   .rg-root .rg-dialog[open] { padding: 15px }
   .rg-editor-start { font-size: 13px; padding: 13px }
   .rg-editor-start p { margin: 0 }

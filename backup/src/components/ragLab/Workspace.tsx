@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import {
-  ArrowLeft, BookOpenText, ChevronDown, CircleHelp, FolderOpen, LayoutGrid, Maximize2,
+  ArrowLeft, BookOpenText, ChevronDown, CircleHelp, FolderOpen, KeyRound, LayoutGrid, Maximize2,
   Minimize2, Moon, Play, Power, RefreshCw, Sun, Terminal as ShellIcon,
 } from 'lucide-react'
 import { SegmentedBar } from '../ui/SegmentedBar'
@@ -18,12 +18,14 @@ import { ProfilePicker } from './ProfilePicker'
 import { defaultChoice, hasPracticeHistory, titleOf } from './profiles'
 import type { RetrievalProfile } from './contract'
 import { Ask, Compare, Corpus } from './Evidence'
+import { ModelKeyDialog } from './ModelKey'
+import { useModelKey } from './useModelKey'
 
 const SourceEditor = lazy(() => import('./SourceEditor'))
 const FilePicker = lazy(() => import('./SourceEditor').then(m => ({ default: m.FilePicker })))
 const TerminalDock = lazy(() => import('./TerminalDock'))
 type Tool = 'Editor' | 'Ask' | 'Compare' | 'Corpus'
-type Modal = 'intro' | 'map' | 'files' | 'layout' | 'help' | 'end' | 'discard' | 'leave' | null
+type Modal = 'intro' | 'map' | 'files' | 'layout' | 'help' | 'model' | 'end' | 'discard' | 'leave' | null
 type Mode = 'editor' | 'terminal' | 'split'
 
 export function Workspace({ lab, dark, toggle }: { lab: Lab; dark: boolean; toggle: () => void }) {
@@ -35,6 +37,7 @@ export function Workspace({ lab, dark, toggle }: { lab: Lab; dark: boolean; togg
   const { client, remember, refresh, writing, change } = lab
   const [sheetId, setSheetId] = useState(prefs.exercise_id)
   const [modal, setModal] = useState<Modal>(prefs.intro_seen ? null : 'intro')
+  const modelKey = useModelKey(client, (seat.generation ?? '') + ':' + seat.status)
   const [tour, setTour] = useState<number | null>(prefs.intro_seen && !prefs.tour_seen ? 0 : null)
   const [layout, setLayout] = useState<Layout>({ ...defaultLayout, ...prefs.layout })
   const [tool, setTool] = useState<Tool>('Editor')
@@ -150,6 +153,10 @@ export function Workspace({ lab, dark, toggle }: { lab: Lab; dark: boolean; togg
       </div>
       <div className="rg-header-actions">
         {active && <span className="rg-profile">{profileName(seat)}</span>}
+        {modelKey.status.available && <button className={'rg-button' + (modelKey.status.state === 'active' ? ' rg-key-active' : '')}
+          title="Lab model" aria-label="Lab model" onClick={() => { void modelKey.reload(); setModal('model') }}>
+          <KeyRound size={16} /><span>Lab model</span>
+        </button>}
         <button className="rg-button rg-layout-control" title="Workspace layout" aria-label="Workspace layout" onClick={() => setModal('layout')}>
           <LayoutGrid size={16} /><span>Layout</span>
         </button>
@@ -250,6 +257,8 @@ export function Workspace({ lab, dark, toggle }: { lab: Lab; dark: boolean; togg
     {modal === 'map' && <MapDialog {...{ catalog, sheet, verified, progress, seat, close }} choose={select} />}
     {modal === 'layout' && <LayoutDialog layout={layout} close={close} save={saveLayout} />}
     {modal === 'files' && <Suspense fallback={null}><FilePicker files={files} close={close} pick={open} /></Suspense>}
+    {modal === 'model' && <ModelKeyDialog client={client} status={modelKey.status} update={modelKey.setStatus}
+      close={close} changed={() => void refresh()} />}
     {modal === 'help' && <Dialog title="Lab help" close={close}>
       <p>Each brief opens into full instructions. Follow the modules in order and write down what each change did in <code>my_report.md</code>.</p>
       <p>Save with Ctrl or ⌘ + S. To leave the editor with the keyboard, press Escape, then Tab.</p>
