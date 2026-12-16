@@ -248,7 +248,7 @@ export function App() {
 
               <Route path="/labs/linux-security-workshop/:labId?" element={
                 <ProtectedRoute allowedRoles={['user', 'admin']}>
-                  <LinuxSysadminLabPage lab />
+                  <LinuxSysadminLabPage workshop />
                 </ProtectedRoute>
               } />
               <Route path="/labs/race-conditions-lab/:labId?" element={
