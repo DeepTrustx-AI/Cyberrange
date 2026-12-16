@@ -11,6 +11,7 @@ export function labPath(labId: string): string {
   if (compact === 'complianceportal') return '/labs/compliance-portal/session/sess-compliance-01';
   if (id === 'live-kubernetes-security-lab') return '/labs/live-kubernetes-security-lab';
   if (id === 'kubernetes-drift-lab') return '/labs/kubernetes-drift-lab';
+  if (id === 'kubernetes-workshop') return '/labs/kubernetes-workshop';
   if (id === 'cloud-static-security-lab') return '/labs/cloud-static-security-lab';
   if (id === 'vulnshop') return '/labs/vulnshop';
   if (id === 'cisf-honeypot') return '/labs/cisf-honeypot';
@@ -24,6 +25,7 @@ export function labPath(labId: string): string {
 
 const ASSIGNMENT_SCOPED_LABS = new Set([
   'live-kubernetes-security-lab',
+  'kubernetes-workshop',
   'ot-power-grid',
   'ot-railroad-north',
   'ot-water-treatment',
