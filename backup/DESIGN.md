@@ -470,6 +470,15 @@ A compact sticky header (challenge position and title, cleared count bar, worksp
 - **Grading card:** rises in at the foot of the brief pane. Title and the grader's real step (Sending your work, Waiting in the queue, Checking your machine), a time estimate only when this student has grading history, and an 8px line in the clay gradient that the walking mascot follows. The line eases toward 92% and only finishes when the result lands, ending at a check that turns mint on a pass.
 - **Cleared celebration:** a 32px-radius card over the brief column, the cheering mascot on top in a burst of clay pieces, clay confetti falling across the screen, "Cleared!", the score counting up, the reward chips, course progress as a segmented bar with "N to go", and Stay here / Next challenge. It takes focus from the terminal and closes on Escape.
 
+### Kubernetes Workshop Workspace (`k8sWorkshop`)
+A lab with 24 modules in one cluster, so the map is the lab: seven clay buildings, each a real part of the seat (build yard, image registry, public apps, node floor, control room, guard post, cloud account). The four that live inside Kubernetes stand on one raised slab.
+- **Cluster map:** an isometric clay model on a warm pool of light (`kw-stage`), built only from the 3D kit and `CLAY`. In front of each building stands one small block per module: an outline until the checker passes it, then solid mint. The open module's outline pulses peach. The dashed line is the intruder's way through and turns mint where an area is cleared. Area names are pill labels in HTML; selecting one moves the camera closer. On narrow screens the camera stays on the current building and the names sit in a row below.
+- **After a pass:** the camera visits the building while its block drops in, then returns (3.6s). The result shows at the top of the mission pane with the checker's own sentence.
+- **Opening:** five short scenes told over the same map, with previous, next, pause and skip always in reach. It plays once, starts paused under reduced motion, and shows only things that are really in the lab. Paper cards and the night card in it are props and keep their colours in both themes.
+- **Tour:** six stops, one lit region at a time. It also stays available from Help.
+- **Panes:** map over mission on the left, terminal on the right. The dividers drag, take arrow keys, and reset on a double click. Below 1024px the panes become three tabs.
+- **Without WebGL** the map is a grid of area buttons with the same counts.
+
 ### Dashboard game layer
 - **Next lab card:** lifted translucent card with the lab's clay thumbnail, its segmented bar and a Start or Continue pill.
 - **Stat chips:** Modules cleared, Streak (Global rank when the student has a score), Labs complete "of N", each counting up.
@@ -509,7 +518,7 @@ One easing carries the system: `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)); 
 
 **The Earned Reward Rule.** "+1 block" appears only when the challenge was not already cleared, "First try" only when there was no earlier attempt at it, "Combo ×N" only after two or more back-to-back clears in this session. New blocks and new badges animate only for what changed since this browser last looked.
 
-**The Mascot Has Eight Places Rule (Decision 6 Amendment).** The mascot appears only in the loader, on the sign-in form, on the grading card, on the celebration, in empty states, on the dashboard level card, on the 404 page, and (Decision 6, scoped strictly to `OtGridLabPage`) inside the first-run tour, one-time contextual tips, the Guide (`?`) menu header, and Dispatch openers (`<= 72px`, `interactive={false}`). It never overlays the terminal and never decorates a panel just to fill space.
+**The Mascot Has Nine Places Rule (Decision 6 Amendment, Kubernetes workshop placement).** The mascot appears only in the loader, on the sign-in form, on the grading card, on the celebration, in empty states, on the dashboard level card, on the 404 page, and (Decision 6, scoped strictly to `OtGridLabPage`) inside the first-run tour, one-time contextual tips, the Guide (`?`) menu header, and Dispatch openers (`<= 72px`, `interactive={false}`). In the Kubernetes workshop (`k8sWorkshop`) it appears in the same way: the last opening scene, the tour, the Help button and the check result, at most 72px and `interactive={false}`. It never overlays the terminal and never decorates a panel just to fill space.
 
 **The Robotics Lab Placement.** `RoboticsLabPage` uses the same eighth place: the first-run tour, one-time contextual tips, the Guide (`?`) menu header, break-freeze placeholders, and Dispatch openers (`<= 72px`, `interactive={false}`). It never overlays the terminal or the 3D view.
 
@@ -521,7 +530,7 @@ One easing carries the system: `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)); 
 - **Do** use peach for selected and highlighted states and mint only for completion.
 - **Do** render every 3D object through `three/world/kit.ts` and colour it from `CLAY`, so the cube and every lab scene share one material and light.
 - **Do** show module progress with the segmented bar and lab identity with the clay illustration, the same art wherever the lab appears.
-- **Do** keep the mascot in its eight allowed places (the seven platform places plus the Decision 6 `OtGridLabPage` tour/tips/Guide/Dispatch placement) and in the logo's tones, and let it react to real events only.
+- **Do** keep the mascot in its nine allowed places (the seven platform places, the Decision 6 `OtGridLabPage` tour/tips/Guide/Dispatch placement and the Kubernetes workshop placement) and in the logo's tones, and let it react to real events only.
 - **Do** give `RoboticsLabPage` the same tour/tips/Guide/Dispatch placement and nothing more.
 - **Do** derive every game number from real data and show an estimate only when there is history to base it on.
 - **Do** pair every light class with its Ember partner from the same ramp and check AA contrast in both themes.

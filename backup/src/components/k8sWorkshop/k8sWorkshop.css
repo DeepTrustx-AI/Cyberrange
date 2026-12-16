@@ -1,0 +1,65 @@
+/* The ground the clay model stands on: a warm pool of light on the page's own surface. */
+.kw-stage {
+  background:
+    radial-gradient(70% 62% at 50% 46%, oklch(0.958 0.026 66), transparent 72%),
+    oklch(0.988 0.006 85);
+}
+
+.dark .kw-stage {
+  background:
+    radial-gradient(70% 62% at 50% 46%, oklch(0.285 0.024 50), transparent 74%),
+    oklch(0.185 0.011 58);
+}
+
+.kw-open {
+  background:
+    radial-gradient(56% 52% at 50% 40%, oklch(0.945 0.038 62), transparent 75%),
+    oklch(0.975 0.008 82);
+}
+
+.dark .kw-open {
+  background:
+    radial-gradient(56% 52% at 50% 40%, oklch(0.29 0.032 48), transparent 76%),
+    oklch(0.155 0.01 58);
+}
+
+.kw-open-foot {
+  background: linear-gradient(to top, oklch(0.975 0.008 82) 45%, transparent);
+}
+
+.dark .kw-open-foot {
+  background: linear-gradient(to top, oklch(0.155 0.01 58) 45%, transparent);
+}
+
+@keyframes kw-card {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+}
+
+.kw-card {
+  animation: kw-card 0.6s var(--ease-out-expo) both;
+}
+
+@keyframes kw-beat {
+  from { transform: scaleX(0); }
+}
+
+.kw-beat {
+  transform-origin: left;
+  animation: kw-beat linear both;
+}
+
+.kw-beat[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+.kw-ring {
+  transition: all 0.34s var(--ease-out-expo);
+  box-shadow: 0 0 0 9999px oklch(0.2 0.02 255 / 0.46);
+}
+
+.dark .kw-ring {
+  box-shadow: 0 0 0 9999px oklch(0.1 0.01 58 / 0.68);
+}
+
+.kw-term .xterm { height: 100%; padding: 14px 6px 10px 16px; }
+.kw-term .xterm-viewport { background-color: transparent !important; }
