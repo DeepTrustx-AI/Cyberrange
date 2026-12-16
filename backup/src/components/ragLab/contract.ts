@@ -54,6 +54,7 @@ export type Seat = {
   profile_epoch?: number
   generation_mode?: 'mock' | 'online'
   active_config?: 'default' | 'final'
+  config_reloaded?: boolean
   runtime_ready?: boolean
   expires_at?: string | null
   workspace_revision: string | null

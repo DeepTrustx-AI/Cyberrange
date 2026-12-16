@@ -87,7 +87,8 @@ function Verification({ sheet, seat, files, client, checks, progress, verified, 
   const kind = practiceKind(seat, sheet.id)
   const practice = !!kind && (!requiresSource || !!sources.enabled)
   const preflight = kind === 'Preflight'
-  const configured = sheet.id === '1.3' || seat.active_config === 'final'
+  const stale = seat.active_config === 'final' && seat.config_reloaded === false
+  const configured = sheet.id === '1.3' || (seat.active_config === 'final' && !stale)
   const canEvaluate = preflight && sheet.id === '8.2' && seat.retrieval_profile === 'sample' && seat.capabilities.dev_evaluation === true
   const notebook = notebookEnabled(seat, sheet.id)
   const scope = [seat.generation, seat.retrieval_profile, seat.workspace_revision, files.index?.workspace_revision].join(':')
@@ -126,7 +127,7 @@ function Verification({ sheet, seat, files, client, checks, progress, verified, 
           {notebook && <NotebookLinks key={seat.generation + ':' + seat.retrieval_profile} id={sheet.id} {...{ client, seat, files, blocked }} />}
           {preflight && <>
             <p>{preflights[sheet.id]}</p>
-            {!configured && <p>Save <code>config/final.yaml</code> and choose Reload configuration in Brief first.</p>}
+            {!configured && <p>{stale ? 'Your files changed after the last reload. Choose Reload configuration in Brief, then run the preflight.' : <>Save <code>config/final.yaml</code> and choose Reload configuration in Brief first.</>}</p>}
             <button className="rg-button rg-primary" disabled={blocked || !configured} onClick={() => void checks.run(sheet.id, 'practice')}>Run preflight</button>
             {canEvaluate && <div className="rg-note">
               <strong>Optional public evaluation</strong>
@@ -219,7 +220,7 @@ export function Brief(props: BriefProps) {
           <strong>Active configuration</strong>
           {catalog.version !== '1.0.0' && seat.active_config ? <>
             <p>{seat.stage === 'runtime_error' || seat.stage === 'configuration_unavailable' ? 'No configuration is ready.' : 'Seat reports config/' + seat.active_config + '.yaml.'} Save your edits, then reload to use the latest settings.</p>
-            {(seat.stage === 'runtime_error' || seat.stage === 'configuration_unavailable') && seat.message && <p role="status">{seat.message}</p>}
+            {seat.message && <p role="status">{seat.message}</p>}
             <button className="rg-button" disabled={props.locked || !!files.saving || !!files.dirty.length || files.detached} onClick={props.reload}>Reload configuration</button>
           </> : <p>This seat cannot confirm a configuration change. Saving <code>config/final.yaml</code> does not submit your work.</p>}
         </div>}

@@ -72,6 +72,7 @@ export function ModelKeyDialog({ client, status, update, close, changed }: {
 
   return <Dialog title="Lab model" close={close} variant="rg-key-dialog">
     <p role="status" className={'rg-key-state' + (status.state === 'active' ? ' rg-key-on' : '')}>{describe(status)}</p>
+    {status.notice && <p role="status" className="rg-note">{status.notice}</p>}
     <form className="rg-key-form" onSubmit={save}>
       <p className="rg-key-provider">Provider <b>OpenRouter</b></p>
       <p className="rg-key-only"><b>Only an OpenRouter key works here.</b> Keys from OpenAI, Anthropic, Google or any other provider are refused. Create one at openrouter.ai under Keys.</p>
@@ -80,6 +81,7 @@ export function ModelKeyDialog({ client, status, update, close, changed }: {
           autoCapitalize="none" placeholder="openai/gpt-4o-mini" onChange={e => setDraft(e.target.value)} />
       </label>
       {locked && <small>This seat was started with this model. End the seat to change it.</small>}
+      {!locked && <p className="rg-note">Choose a model that answers directly, such as openai/gpt-4o-mini. Reasoning models think before they answer and often use up the lab's 1200 output tokens first, so model commands fail. Free models (ids ending in :free) allow only a few dozen requests a day, and one evaluation sends at least one request per question.</p>}
       <label>OpenRouter API key
         <input type="password" value={key} readOnly={!!busy} required maxLength={300} autoComplete="off" spellCheck={false}
           autoCapitalize="none" placeholder="sk-or-…" onChange={e => setKey(e.target.value)} />

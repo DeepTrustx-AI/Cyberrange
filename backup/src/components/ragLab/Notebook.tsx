@@ -83,6 +83,7 @@ export function NotebookLinks({ id, client, seat, files, blocked }: {
     <p>In <code>my_report.md</code>, under <code>## Module {single ? 2 : 6}</code>, {single ?
       'refer to three distinct question IDs from your baseline run.' :
       'name at least two offline runs that use the same public questions and profile.'}</p>
+    <p>Only runs made with <code>--offline</code> on the public development set (<code>evaluation/datasets/dev.jsonl</code>, the default) can be linked, made on {profile === 'curated' ? 'this Curated seat or the sample set' : 'the sample set'}{single ? '' : ', all on the same one'}. Runs made with the lab model cannot be linked.</p>
     <p>Use names from Compare. This reads saved references only. It cannot verify execution or reasoning, submit a report or award credit.</p>
     <form className="rg-note rg-source" onSubmit={event => { event.preventDefault(); void check() }}>
       {single ? <label>Baseline run name

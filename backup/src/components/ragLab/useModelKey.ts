@@ -9,6 +9,7 @@ export type ModelKeyStatus = {
   key_hint?: string | null
   seat_model?: string | null
   rejected?: boolean
+  notice?: string
 }
 
 export function useModelKey(client: Client, seatKey: string) {
