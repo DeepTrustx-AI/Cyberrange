@@ -15,6 +15,7 @@ export const LAB_ART_KINDS = [
   'puzzle',
   'blocks',
   'flag',
+  'manual',
 ] as const;
 
 // Which illustration a lab card shows, from its id and category.
@@ -32,6 +33,7 @@ export function labArtKind(labId: string, category: string): LabArtKind {
   ) {
     return 'robotics';
   }
+  if (id.includes('rag-lab')) return 'manual';
   if (id.includes('sysadmin')) return 'rack';
   if (id.includes('rail')) return 'railway';
   if (id.includes('water')) return 'water';
