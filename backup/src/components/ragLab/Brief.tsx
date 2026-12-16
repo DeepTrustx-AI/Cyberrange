@@ -68,6 +68,8 @@ function CheckReceipt({ entry, seat, revision }: { entry: Check; seat: Seat; rev
     {!unverified && !!criteria.length && <ul>{criteria.map(item => <li key={item.id}>
       <b>{item.passed ? 'Met' : 'Pending'}:</b> {item.message || nice(item.id)}
     </li>)}</ul>}
+    {!unverified && entry.mode === 'submit' && entry.proof_verified === true && typeof entry.score === 'number' && typeof entry.max_score === 'number' &&
+      <p><b>Score {entry.score} of {entry.max_score}</b>{typeof entry.awarded === 'number' && ` · ${entry.awarded} points`}</p>}
     {!unverified && scoped && entry.proof_verified === true && <p className="rg-caption">Receipt signature verified.{entry.mode === 'practice' && ''}</p>}
     <small>{Number.isNaN(time.valueOf()) ? '' : time.toLocaleString()} · {entry.check_id.slice(0, 12)}</small>
   </article>

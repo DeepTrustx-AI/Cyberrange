@@ -76,6 +76,9 @@ export type Check = {
   retrieval_profile?: RetrievalProfile
   profile_epoch?: number
   workspace_revision?: string
+  score?: number
+  max_score?: number
+  awarded?: number
 }
 export type Progress = {
   assignment_id: number
