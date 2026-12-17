@@ -236,7 +236,6 @@ export interface RobolabGradingState {
   lab: RobolabModuleCode;
   startedAt: number | null;
   lastPracticeVerdict: RobolabPracticeVerdict | null;
-  cooldownUntil: number | null;
 }
 
 export interface RobolabClearedBanner {
@@ -269,7 +268,6 @@ export interface RobolabLabContent {
   moduleId: string;
   track: RobolabTrack;
   trackLabel: string;
-  tutorialRef: string;
   title: string;
   shortTitle: string;
   minutes: number;

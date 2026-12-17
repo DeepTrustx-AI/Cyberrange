@@ -108,12 +108,12 @@ export const ROBOLAB_WORKFLOW_STEPS: ReadonlyArray<{
     step: '3',
     title: 'Practice Free',
     tag: 'seat-check --practice',
-    detail: 'Test your code against live Gazebo physics as often as you like with zero cooldown and zero impact on marks.',
+    detail: 'Test your code against live Gazebo physics as often as you like with zero impact on marks.',
   },
   {
     step: '4',
     title: 'Submit Graded',
     tag: 'seat-check',
-    detail: 'Automated physics grading records signed marks (60 s cooldown) and advances your 0/10 mission progress bar.',
+    detail: 'Automated physics grading records signed marks and advances your 0/10 mission progress bar.',
   },
 ];

@@ -5,7 +5,6 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  Clock,
   Compass,
   Copy,
   FileCode2,
@@ -320,7 +319,6 @@ export function MissionPanel({
 }: MissionPanelProps) {
   const lab = getRobolabLabContent(labCode);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
-  const [cooldownLeft, setCooldownLeft] = useState(0);
   const [dismissedGuide, setDismissedGuide] = useState(false);
   const [limitsOpen, setLimitsOpen] = useState(false);
   const copiedTimerRef = useRef<number | null>(null);
@@ -343,21 +341,6 @@ export function MissionPanel({
   useEffect(() => {
     setDismissedGuide(false);
   }, [labCode]);
-
-  useEffect(() => {
-    const computeLeft = () => {
-      if (!grading.cooldownUntil) return 0;
-      return Math.max(0, Math.ceil((grading.cooldownUntil - Date.now()) / 1000));
-    };
-    setCooldownLeft(computeLeft());
-    if (!grading.cooldownUntil) return;
-    const id = window.setInterval(() => {
-      const left = computeLeft();
-      setCooldownLeft(left);
-      if (left <= 0) window.clearInterval(id);
-    }, 500);
-    return () => window.clearInterval(id);
-  }, [grading.cooldownUntil]);
 
   const labResults = useMemo(
     () =>
@@ -512,7 +495,7 @@ export function MissionPanel({
   };
 
   const canRunCheck = isSeatLive && !grading.active;
-  const gradedDisabled = !canRunCheck || cooldownLeft > 0;
+  const gradedDisabled = !canRunCheck;
   const practiceCmd = `seat-check ${labCode} --practice`;
 
   return (
@@ -579,7 +562,7 @@ export function MissionPanel({
                   {lab.trackLabel} · {lab.code}
                 </span>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
-                  {lab.tutorialRef} · ~{lab.minutes} min
+                  ~{lab.minutes} min
                 </span>
                 {isLabCleared && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
@@ -796,7 +779,7 @@ export function MissionPanel({
                     Practice: free
                   </p>
                   <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
-                    Zero cooldown, never touches graded marks.
+                    Run it as often as you like. It never touches graded marks.
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/80 px-3 py-2 dark:bg-slate-900/70">
@@ -805,7 +788,7 @@ export function MissionPanel({
                     Graded: signed
                   </p>
                   <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
-                    Official physics marks, 60 s cooldown.
+                    Official physics marks, recorded on your attempts.
                   </p>
                 </div>
               </div>
@@ -891,7 +874,7 @@ export function MissionPanel({
                 {activeChecks.map((check, index) => (
                   <li
                     key={`${check.name}-${index}`}
-                    className={`${index >= 4 ? 'robolab-deferred-row' : ''} rounded-xl border px-3 py-2.5 ${
+                    className={`rounded-xl border px-3 py-2.5 ${
                       check.ok
                         ? 'border-emerald-200/80 bg-emerald-50/50 dark:border-emerald-500/25 dark:bg-emerald-500/[0.06]'
                         : 'border-rose-200/80 bg-rose-50/70 dark:border-rose-500/25 dark:bg-rose-500/[0.08]'
@@ -1159,17 +1142,8 @@ export function MissionPanel({
               onClick={() => handleRunCommandGuarded(`seat-check ${labCode}`, 'graded')}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-brand-600 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-45 dark:bg-brand-600 dark:hover:bg-brand-700"
             >
-              {cooldownLeft > 0 ? (
-                <>
-                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="tabular">Cooldown {cooldownLeft}s</span>
-                </>
-              ) : (
-                <>
-                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  Run graded
-                </>
-              )}
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              Run graded
             </button>
           </div>
 

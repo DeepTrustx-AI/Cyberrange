@@ -203,7 +203,6 @@ export const RoboticsLabPage: React.FC = () => {
     lab: initialLab,
     startedAt: null,
     lastPracticeVerdict: null,
-    cooldownUntil: null,
   });
 
   const flipGridRef = useRef<FlipGridHandle | null>(null);
@@ -517,7 +516,6 @@ export const RoboticsLabPage: React.FC = () => {
             ...prev,
             active: false,
             startedAt: null,
-            cooldownUntil: Date.now() + 60_000,
             lastPracticeVerdict:
               prev.lastPracticeVerdict?.lab === targetLab ? null : prev.lastPracticeVerdict,
           }));
@@ -847,7 +845,6 @@ export const RoboticsLabPage: React.FC = () => {
         ...prev,
         active: false,
         startedAt: null,
-        cooldownUntil: outcome.inconclusive ? prev.cooldownUntil : Date.now() + 60_000,
       }));
       setMissionTab('checks');
       void handleSyncResults(outcome.lab);
@@ -856,14 +853,10 @@ export const RoboticsLabPage: React.FC = () => {
   );
 
   const handleGradingAborted = useCallback((reason: string) => {
-    const cooldownMatch = reason.match(/cooldown[^0-9]*(\d+)\s*s/i);
-    const cooldownSec = cooldownMatch ? Number(cooldownMatch[1]) : 0;
     setGrading((prev) => ({
       ...prev,
       active: false,
       startedAt: null,
-      cooldownUntil:
-        cooldownSec > 0 ? Date.now() + cooldownSec * 1000 : prev.cooldownUntil,
     }));
     lastCheckErrorRef.current = reason;
     setErrorBanner(reason);
@@ -1950,7 +1943,7 @@ export const RoboticsLabPage: React.FC = () => {
                 ? 'All submitted scores stay recorded in CyberRange. Unsaved files inside the seat container are discarded when the seat stops.'
                 : confirmKind.type === 'reset-workspace'
                   ? 'Running seat-reset backs up your current folder before restoring clean starter files for this lab.'
-                  : `This stops ${currentSeatLab.toUpperCase()} and boots a fresh seat for ${confirmKind.target.toUpperCase()}, which takes about a minute. All submitted scores stay recorded in CyberRange. Unsaved files inside the seat container are discarded when the seat stops.`}
+                  : `This stops ${currentSeatLab.toUpperCase()} and boots a fresh seat for ${confirmKind.target.toUpperCase()}, which usually takes one to three minutes. All submitted scores stay recorded in CyberRange. Unsaved files inside the seat container are discarded when the seat stops.`}
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
