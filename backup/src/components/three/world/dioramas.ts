@@ -611,8 +611,69 @@ function flag(b: Build) {
   });
 }
 
+function manual(b: Build) {
+  plinth(b, CLAY.sky);
+  const cover = '#6F9FCB';
+  const ink = mixHex(CLAY.ink, CLAY.white, 0.55);
+  const facing = Math.PI / 4;
+
+  const book = new Group();
+  book.add(block(2.35, 0.09, 1.6, cover, 0, 0, 0, 0.05));
+  [-1, 1].forEach((side) => {
+    const page = block(1.1, 0.18, 1.44, CLAY.cream, side * 0.57, 0.09, 0, 0.06);
+    page.rotation.z = side * 0.08;
+    [-0.45, -0.18, 0.09, 0.36].forEach((z, k) => {
+      const found = side < 0 && k === 1;
+      page.add(block(k === 3 ? 0.5 : 0.8, 0.02, 0.1, found ? CLAY.butter : ink, k === 3 ? -0.15 : 0, 0.09, z, 0.01));
+    });
+    book.add(page);
+  });
+  book.position.set(-0.2, PT, 0.45);
+  book.rotation.y = facing;
+  b.add(book);
+
+  const bubble = new Group();
+  bubble.add(block(1.65, 1.08, 0.24, CLAY.white, 0, -0.54, 0, 0.16));
+  const tail = block(0.32, 0.32, 0.22, CLAY.white, -0.5, -0.78, 0, 0.07);
+  tail.rotation.z = Math.PI / 4;
+  bubble.add(tail);
+  ([[1.1, 0.25], [0.88, 0.02], [0.56, -0.21]] as const).forEach(([w, y]) => bubble.add(block(w, 0.1, 0.04, ink, -0.15 - (1.1 - w) / 2, y - 0.05, 0.12, 0.03)));
+  const chip = block(0.3, 0.2, 0.05, CLAY.peach, 0.32, -0.31, 0.13, 0.05);
+  const citation = glow(chip, '#FF9C66', 0.15);
+  bubble.add(chip);
+  bubble.position.set(0.95, PT + 1.95, -0.45);
+  bubble.rotation.y = facing;
+  b.add(bubble);
+
+  const from = [-0.5, PT + 0.45, 0.4];
+  const to = [1.15, PT + 1.5, -0.15];
+  const passages = [CLAY.peach, CLAY.mint, CLAY.butter].map((color) => {
+    const passage = new Group();
+    passage.add(block(0.42, 0.26, 0.08, color, 0, -0.13, 0, 0.05));
+    passage.rotation.y = facing;
+    b.add(passage);
+    return passage;
+  });
+  b.on((t) => {
+    let arrival = 0;
+    passages.forEach((passage, i) => {
+      const p = (((t / LOOP + i / 3 + 0.14) % 1) + 1) % 1;
+      passage.position.set(
+        from[0] + (to[0] - from[0]) * p,
+        from[1] + (to[1] - from[1]) * p + Math.sin(p * Math.PI) * 0.45,
+        from[2] + (to[2] - from[2]) * p,
+      );
+      passage.scale.setScalar(Math.max(0.001, Math.min(1, p / 0.12, (1 - p) / 0.12)));
+      passage.rotation.z = Math.sin(p * Math.PI * 2) * 0.22;
+      if (p > 0.86) arrival = Math.max(arrival, Math.sin(((p - 0.86) / 0.14) * Math.PI));
+    });
+    bubble.scale.setScalar(1 + arrival * 0.05);
+    citation.emissiveIntensity = 0.15 + arrival * 0.85;
+  });
+}
+
 const BUILDERS: Record<LabArtKind, (b: Build) => void> = {
-  server, rack, railway, water, cloud, lock, radar, industrial, robotics, race, checklist, shield, puzzle, blocks, flag,
+  server, rack, railway, water, cloud, lock, radar, industrial, robotics, race, checklist, shield, puzzle, blocks, flag, manual,
 };
 
 export function buildDiorama(kind: LabArtKind, dark: boolean): Diorama {

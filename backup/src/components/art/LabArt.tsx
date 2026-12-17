@@ -248,6 +248,27 @@ function Blocks() {
   );
 }
 
+function Manual() {
+  return (
+    <>
+      <Plinth color={C.sky} />
+      <Box x={-26} y={4} z={5} w={28} d={22} h={2} color="#6F9FCB" />
+      <Box x={-25} y={5} z={7} w={12} d={20} h={3} color={C.cream} />
+      <Box x={-12} y={5} z={7} w={12} d={20} h={3} color={C.cream} />
+      <Box x={-20} y={11} z={10} w={8} d={2} h={0.6} color={C.butter} />
+      <Box x={-6} y={-4} z={22} w={6} d={2} h={4} color={C.peach} />
+      <Box x={2} y={-10} z={34} w={6} d={2} h={4} color={C.mint} />
+      <g transform="translate(22,-58)">
+        <rect x={-17} y={-11} width={34} height={22} rx={6} fill={C.white} />
+        <path d="M-10,10 L-14,18 L-3,11 Z" fill={C.white} />
+        <line x1={-11} y1={-4} x2={8} y2={-4} stroke={shade(C.cream, 0.3)} strokeWidth={2} strokeLinecap="round" />
+        <line x1={-11} y1={1} x2={4} y2={1} stroke={shade(C.cream, 0.3)} strokeWidth={2} strokeLinecap="round" />
+        <rect x={6} y={3} width={6} height={4} rx={1.5} fill={C.peach} />
+      </g>
+    </>
+  );
+}
+
 const SCENES: Record<LabArtKind, () => ReactNode> = {
   server: Server,
   cloud: Cloud,
@@ -261,6 +282,7 @@ const SCENES: Record<LabArtKind, () => ReactNode> = {
   puzzle: Puzzle,
   blocks: Blocks,
   flag: Blocks,
+  manual: Manual,
   rack: Server,
   railway: Industrial,
   water: Industrial,

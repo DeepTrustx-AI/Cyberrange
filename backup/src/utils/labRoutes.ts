@@ -1,8 +1,11 @@
+export const ragEnabled = import.meta.env?.VITE_RAG_LAB === '1';
+
 // Where the student app opens each lab.
 export function labPath(labId: string): string {
   const id = labId.toLowerCase();
   const compact = id.replace(/[\s_-]+/g, '');
 
+  if (ragEnabled && id === 'rag-lab') return '/labs/rag-lab';
   if (id === 'linux-security-workshop') return '/labs/linux-security-workshop';
   if (id === 'race-conditions-lab') return '/labs/race-conditions-lab';
   if (compact === 'linuxsysadminlab') return '/labs/linux-sysadmin';
@@ -33,7 +36,7 @@ const ASSIGNMENT_SCOPED_LABS = new Set([
 // Where an assignment opens its lab. Assignment-scoped live labs pass their assignment ID.
 export function assignmentLabPath(labId: string, assignmentId: number): string {
   const path = labPath(labId);
-  if (labId === 'robolab-lime') return `${path}?assignment_id=${assignmentId}`;
+  if (labId === 'robolab-lime' || (ragEnabled && labId === 'rag-lab')) return `${path}?assignment_id=${assignmentId}`;
   return ASSIGNMENT_SCOPED_LABS.has(labId)
     ? `${path}?assignment_id=${assignmentId}`
     : path;

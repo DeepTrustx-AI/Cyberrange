@@ -1,0 +1,8 @@
+.rg-study { margin-block: 14px; min-width: 0; font-variant-numeric: tabular-nums }
+.rg-study .rg-block p { margin-block: 4px; font-size: 14px }
+.rg-study .rg-table { max-height: 270px; overflow: auto; overscroll-behavior: contain }
+.rg-study .rg-table th { position: sticky; top: 0; background: var(--rg-panel) }
+.rg-study .rg-table :is(th,td):first-child { min-width: 3ch; padding-inline: 5px }
+.rg-study .rg-table :is(th,td):nth-child(2) { min-width: 130px }
+.rg-study .rg-source :is(select,option) { text-overflow: ellipsis }
+.rg-study .rg-source label { grid-template-columns: minmax(0, 1fr) }

@@ -16,6 +16,7 @@
 
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ragEnabled } from './utils/ragFeature';
 import { AuthProvider } from './context';
 import { ThemeProvider } from './context/ThemeContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -109,6 +110,9 @@ const UnauthorizedPage     = lazy(() => import('./pages/shared/UnauthorizedPage'
 const NotificationCenterPage = lazy(() => import('./pages/shared/NotificationCenterPage').then(m => ({ default: m.NotificationCenterPage })));
 const HelpFAQPage          = lazy(() => import('./pages/shared/HelpFAQPage').then(m => ({ default: m.HelpFAQPage })));
 // Development only: the production build leaves the page out entirely.
+const RagReview = ragEnabled && import.meta.env.VITE_RAG_REVIEW === '1'
+  ? lazy(() => import('./components/ragLab/ReviewDesk').then(({ ReviewDesk }) => ({ default: ReviewDesk }))) : null;
+const RagLab = ragEnabled ? lazy(() => import('./pages/user/RagLabPage')) : null;
 const MascotGallery        = import.meta.env.DEV ? lazy(() => import('./pages/dev/MascotGallery').then(m => ({ default: m.MascotGallery }))) : null;
 
 // ─── App ──────────────────────────────────────────────────────────────────────
@@ -419,6 +423,12 @@ export function App() {
                   </ProtectedRoute>
                 }
               />
+              {RagReview && <Route path="/admin/rag-lab/review" element={
+                <ProtectedRoute allowedRoles={['admin']}><RagReview /></ProtectedRoute>
+              } />}
+              {RagLab && <Route path="/labs/rag-lab" element={
+                <ProtectedRoute allowedRoles={['user', 'admin']}><RagLab /></ProtectedRoute>
+              } />}
               <Route
                 path="/labs/robolab-lime/:moduleId?"
                 element={

@@ -1,0 +1,37 @@
+.rg-profiles {
+  padding: 0;
+  margin: 12px 0 0;
+  min-width: 0;
+  border: 0;
+}
+.rg-profiles legend { margin-bottom: 5px; font-weight: 630; font-size: 13px }
+.rg-profiles > div { display: flex; flex-wrap: wrap; gap: 8px }
+.rg-profiles label {
+  display: flex;
+  align-items: baseline;
+  flex: 1 1 123px;
+  gap: 7px;
+  padding: 9px 11px;
+  min-width: 0;
+  border: 1px solid var(--rg-border);
+  border-radius: 13px;
+  cursor: pointer;
+}
+.rg-profiles label[data-selected=true] { background: var(--rg-peach); border-color: var(--rg-accent) }
+.rg-profiles label:has(input:disabled) { color: var(--ink-muted); cursor: not-allowed }
+.rg-profiles input { width: 14px; height: 14px; flex-shrink: 0; accent-color: var(--rg-accent) }
+.rg-profiles small { display: block; margin-top: 2px }
+.rg-launch { align-items: safe center; max-width: 750px; max-height: 100% }
+.rg-launch > div { min-width: 0; max-width: 405px }
+.rg-launch svg[data-art] { width: clamp(88px, 11vw, 148px) }
+.rg-launch p { margin: 8px 0 12px }
+.rg-root .rg-history { font-variant-numeric: tabular-nums; color: var(--ink-muted); font-size: 12px }
+.rg-root .rg-receipt[data-scope=previous] [data-result=passed] { color: var(--ink-muted) }
+.rg-root .rg-progress .rg-history { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+@media (max-width: 650px), (max-height: 700px) {
+  .rg-launch svg[data-art] { display: none }
+  .rg-launch { padding: 12px 15px }
+  .rg-profiles { margin-top: 6px }
+  .rg-profiles label { padding: 8px }
+  .rg-launch p { margin: 6px 0 9px }
+}

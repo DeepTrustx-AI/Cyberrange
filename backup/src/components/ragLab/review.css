@@ -1,0 +1,25 @@
+.rg-review {
+  margin: 12px 0; padding: 14px; min-width: 0; border: 1px solid var(--rg-border);
+  border-radius: 12px; background: var(--rg-panel); overflow-wrap: anywhere;
+}
+.rg-review details { margin: 12px 0 }
+.rg-review summary { font-weight: 650; color: var(--rg-accent) }
+.rg-review label { display: block; margin: 14px 0 8px; font-weight: 600 }
+.rg-review :is(textarea,select) {
+  min-height: 38px; background: var(--rg-soft); color: inherit; font: inherit; font-weight: 500;
+  border: 1px solid var(--rg-border); border-radius: 8px; padding: 7px 10px; max-width: 100%;
+}
+.rg-review textarea { width: 100%; display: block; resize: vertical; margin-top: 5px }
+.rg-review-copy {
+  margin: 12px 0; padding: 12px; border-radius: 8px; background: var(--rg-soft);
+  max-height: 34vh; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.rg-review-status { border-left: 3px solid var(--rg-accent); padding: 6px 12px; margin: 12px 0; background: var(--rg-soft) }
+.rg-review-status p { margin: 5px 0 }
+.rg-review-desk article { max-width: 820px; margin: 0 auto; padding: clamp(16px,4vw,46px) clamp(12px,3vw,40px) 80px }
+.rg-review-desk h1 { font-size: clamp(23px,3vw,32px) }
+.rg-review-desk .rg-review-row, .rg-review-desk .rg-review-confirm { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 0 }
+.rg-review-desk .rg-review-row { justify-content: space-between; border-top: 1px solid var(--rg-border) }
+.rg-review-desk .rg-review-row span { flex: 1 1 230px }
+.rg-review-desk .rg-review-confirm { flex-wrap: nowrap; font-weight: 500 }
+.rg-review-confirm input { width: 18px; height: 18px; flex-shrink: 0 }

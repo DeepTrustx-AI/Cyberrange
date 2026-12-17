@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LabArtImage } from './LabArtImage';
+import { ragEnabled } from '../../utils/ragFeature';
+import { RagLabArt } from '../ragLab/RagLabArt';
 import { labArtKind, type LabArtKind } from '../../utils/labArtKind';
 import { useRichGraphics } from '../../utils/webgl';
 import { useTheme } from '../../context/ThemeContext';
@@ -94,8 +96,12 @@ export function LabCardMedia({ labId, category, difficulty, size = 'card', compl
   return (
     <div className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br ${size === 'hero' ? 'h-72' : 'h-44'} ${familyTint(category)}`}>
       <div className={`relative ${art} transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-[1.04]`}>
-        <LabArtImage kind={kind} className="absolute inset-0 h-full w-full" />
-        <LabClip kind={kind} alive={alive} />
+        {ragEnabled && labId === 'rag-lab' ? (
+          <RagLabArt alive={alive} className="absolute inset-0 h-full w-full" />
+        ) : <>
+          <LabArtImage kind={kind} className="absolute inset-0 h-full w-full" />
+          <LabClip kind={kind} alive={alive} />
+        </>}
       </div>
       {complete && (
         <span className="stamp-in absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-emerald-500 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-white shadow-md shadow-emerald-700/20">
