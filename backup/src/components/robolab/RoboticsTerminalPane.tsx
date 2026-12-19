@@ -31,6 +31,7 @@ import {
 import type {
   RobolabModuleCode,
   RobolabNormalizedStatus,
+  RobolabRunKind,
   RobolabTerminalTab,
 } from './types';
 import { ROBOLAB_ALLOWED_FILES } from './types';
@@ -55,7 +56,7 @@ type PtyCapture = {
 };
 
 export interface RoboticsTerminalHandle {
-  runCommand: (command: string, kind: 'practice' | 'graded') => void;
+  runCommand: (command: string, kind: RobolabRunKind) => void;
   openFileInEditor: (relPath: string) => void;
   scheduleFit: () => void;
   focusTerminal: () => void;
@@ -155,10 +156,13 @@ export const RoboticsTerminalPane = forwardRef<
     ROBOLAB_ALLOWED_FILES[labCode][0],
   );
   const [interceptBanner, setInterceptBanner] = useState<string | null>(null);
+  const [busyRun, setBusyRun] = useState<{ command: string; kind: RobolabRunKind } | null>(null);
+  const [stoppingBusy, setStoppingBusy] = useState<boolean>(false);
 
   useEffect(() => {
     setSelectedFile(ROBOLAB_ALLOWED_FILES[labCode][0]);
     setInterceptBanner(null);
+    setBusyRun(null);
   }, [labCode]);
 
   const scheduleFit = useCallback(() => {
@@ -743,14 +747,33 @@ export const RoboticsTerminalPane = forwardRef<
     [runPacedCaptured],
   );
 
+  const shellAtPrompt = useCallback((): boolean => {
+    const term = termRef.current;
+    if (!term) return true;
+    const buf = term.buffer.active;
+    let row = buf.baseY + buf.cursorY;
+    let text = buf.getLine(row)?.translateToString(false, 0, buf.cursorX) ?? '';
+    while (row > 0 && buf.getLine(row)?.isWrapped) {
+      row -= 1;
+      text = (buf.getLine(row)?.translateToString(false) ?? '') + text;
+    }
+    return /[$#] /.test(text) || /[$#]$/.test(text.trimEnd());
+  }, []);
+
   const runCommand = useCallback(
-    (command: string, kind: 'practice' | 'graded') => {
+    (command: string, kind: RobolabRunKind) => {
       const trimmed = command.trim();
       if (!trimmed) return;
       onTabChange('terminal');
       onUserActivityRef.current();
       if (captureRef.current) return;
-      const parsed = parseSeatCheckCommand(trimmed, labCodeRef.current);
+      const parsed = kind === 'shell' ? null : parseSeatCheckCommand(trimmed, labCodeRef.current);
+      if ((parsed || kind === 'shell') && !shellAtPrompt()) {
+        setBusyRun({ command: trimmed, kind });
+        termRef.current?.focus();
+        return;
+      }
+      setBusyRun(null);
       commandBufRef.current = '';
       if (!sendRawToPty(`\x15${trimmed}\r`)) return;
       if (parsed) {
@@ -763,8 +786,22 @@ export const RoboticsTerminalPane = forwardRef<
       }
       termRef.current?.focus();
     },
-    [onTabChange, sendRawToPty],
+    [onTabChange, sendRawToPty, shellAtPrompt],
   );
+
+  const handleStopBusyAndRun = useCallback(async () => {
+    const pending = busyRun;
+    if (!pending || stoppingBusy) return;
+    setStoppingBusy(true);
+    sendRawToPty('');
+    for (let i = 0; i < 12 && !shellAtPrompt(); i += 1) {
+      await new Promise((r) => window.setTimeout(r, 250));
+    }
+    setStoppingBusy(false);
+    if (!shellAtPrompt()) return;
+    setBusyRun(null);
+    runCommand(pending.command, pending.kind);
+  }, [busyRun, runCommand, sendRawToPty, shellAtPrompt, stoppingBusy]);
 
   const openFileInEditor = useCallback(
     (relPath: string) => {
@@ -936,6 +973,36 @@ export const RoboticsTerminalPane = forwardRef<
           </button>
         </div>
       </div>
+
+      {busyRun && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2B2724] bg-[#211D1B] px-3 py-1.5 text-xs text-slate-200"
+        >
+          <span>
+            {busyRun.kind === 'shell'
+              ? <>The terminal is still running another program, so <code className="font-mono text-[#F6C6A6]">{busyRun.command}</code> did not start. Stop it first.</>
+              : `The terminal is still running another program, so the ${busyRun.kind} check did not start. Stop it first.`}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setBusyRun(null)}
+              className="rounded-full bg-white/10 px-2.5 py-0.5 font-medium text-slate-200 transition-colors hover:bg-white/20 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6C6A6]"
+            >
+              Dismiss
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleStopBusyAndRun()}
+              disabled={stoppingBusy}
+              className="inline-flex items-center gap-1 rounded-full bg-[#F6C6A6] px-2.5 py-0.5 font-semibold text-[#1A1614] transition-colors hover:bg-[#f2b890] active:scale-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6C6A6]"
+            >
+              {stoppingBusy ? 'Stopping...' : busyRun.kind === 'shell' ? 'Stop it and run' : 'Stop it and run the check'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {interceptBanner && (
         <div

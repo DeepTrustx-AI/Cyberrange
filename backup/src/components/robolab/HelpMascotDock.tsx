@@ -133,7 +133,7 @@ export function HelpMascotDock({
             </p>
             <ul className="mt-2 space-y-1.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
               <li>
-                Test freely: run <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-800 dark:bg-slate-800 dark:text-slate-100">seat-check --practice</code> with zero cooldown
+                Test freely: run <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-800 dark:bg-slate-800 dark:text-slate-100">seat-check --practice</code> as often as you like
               </li>
               <li>
                 Focus one pane: press <kbd className="rounded border border-slate-200 px-1 py-0.5 font-mono text-xs dark:border-slate-700">Alt+1</kbd>, <kbd className="rounded border border-slate-200 px-1 py-0.5 font-mono text-xs dark:border-slate-700">Alt+2</kbd>, or <kbd className="rounded border border-slate-200 px-1 py-0.5 font-mono text-xs dark:border-slate-700">Alt+3</kbd>

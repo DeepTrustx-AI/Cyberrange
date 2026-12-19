@@ -31,6 +31,8 @@ export type LichtblickLayoutFile =
   | 'base.json'
   | 'camera.json'
   | 'nav.json'
+  | 'explore.json'
+  | 'room.json'
   | 'detection.json'
   | 'manip.json';
 
@@ -38,9 +40,18 @@ export const LICHTBLICK_LAYOUT_FILES: readonly LichtblickLayoutFile[] = [
   'base.json',
   'camera.json',
   'nav.json',
+  'explore.json',
+  'room.json',
   'detection.json',
   'manip.json',
 ] as const;
+
+export function resolveLabLayout(file: LichtblickLayoutFile, lab: string): LichtblickLayoutFile {
+  if (file !== 'nav.json') return file;
+  if (lab === 's5') return 'explore.json';
+  if (lab === 'a3' || lab === 'a4' || lab === 'a5') return 'room.json';
+  return file;
+}
 
 export const ROBOLAB_DEFAULT_LAYOUT: Record<RobolabModuleCode, LichtblickLayoutFile> = {
   s1: 'base.json',
@@ -225,7 +236,6 @@ export interface RobolabGradingState {
   lab: RobolabModuleCode;
   startedAt: number | null;
   lastPracticeVerdict: RobolabPracticeVerdict | null;
-  cooldownUntil: number | null;
 }
 
 export interface RobolabClearedBanner {
@@ -242,11 +252,15 @@ export interface FlipGridHandle {
   restorePreviewSwap: () => void;
 }
 
+export type RobolabRunKind = 'practice' | 'graded' | 'shell';
+
 export interface RobolabLabStep {
   title: string;
   body: string;
+  details?: string[];
   file?: string;
   command?: string;
+  shell?: string;
 }
 
 export interface RobolabLabContent {
@@ -254,7 +268,6 @@ export interface RobolabLabContent {
   moduleId: string;
   track: RobolabTrack;
   trackLabel: string;
-  tutorialRef: string;
   title: string;
   shortTitle: string;
   minutes: number;
@@ -269,6 +282,7 @@ export interface RobolabLabContent {
   files: string[];
   keyTerms: string[];
   hints: string[];
+  checkRules?: string[];
   passSummary: string;
   practiceNote: string;
 }
@@ -384,7 +398,7 @@ export interface MissionPanelProps {
   onDismissCleared: () => void;
   onNextLab: (next: RobolabModuleCode) => void;
   onOpenGlossaryTerm: (termId: string) => void;
-  onRunCommand: (command: string, kind: 'practice' | 'graded') => void;
+  onRunCommand: (command: string, kind: RobolabRunKind) => void;
   onOpenFileInEditor: (relPath: string) => void;
   onSyncResults: () => void;
   syncingResults: boolean;

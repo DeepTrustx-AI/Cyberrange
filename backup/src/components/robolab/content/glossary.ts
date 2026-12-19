@@ -176,7 +176,7 @@ export const ROBOLAB_GLOSSARY_TERMS: readonly RobolabGlossaryTerm[] = [
     term: 'seat-check',
     fullForm: 'Practice and Graded Simulator Verifier',
     category: 'grading',
-    plainEnglish: "Runs Ananya's live physics checks against your files. Use seat-check --practice freely with zero cooldown, and seat-check when ready for signed marks (60 s cooldown).",
+    plainEnglish: "Runs Ananya's live physics checks against your files. Use seat-check --practice as often as you like, and seat-check when ready for signed marks.",
     usedIn: ['s1', 's2', 's3', 's4', 's5', 'a1', 'a2', 'a3', 'a4', 'a5'],
   },
   {

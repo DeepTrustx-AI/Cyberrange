@@ -1,0 +1,133 @@
+{
+  "configById": {
+    "3D!robot": {
+      "followTf": "base_footprint",
+      "followMode": "follow-position",
+      "cameraState": {
+        "perspective": true,
+        "distance": 7.5,
+        "phi": 24,
+        "thetaOffset": 0,
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.05,
+        "far": 200
+      },
+      "scene": {
+        "enableStats": false,
+        "backgroundColor": "#15171c",
+        "meshUpAxis": "z_up",
+        "ignoreColladaUpAxis": true,
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0.0,
+          "lineWidth": 0.0
+        }
+      },
+      "layers": {
+        "grid": {
+          "layerId": "foxglove.Grid",
+          "visible": true,
+          "frameId": "odom",
+          "size": 30,
+          "divisions": 30,
+          "color": "#3a4150",
+          "lineWidth": 1
+        },
+        "robot": {
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "topic": "/robot_description",
+          "visible": true,
+          "displayMode": "visual",
+          "fallbackColor": "#e8e8e8",
+          "order": 2
+        }
+      },
+      "topics": {
+        "/map": {
+          "visible": true,
+          "colorMode": "custom",
+          "minColor": "#3a5c7aff",
+          "maxColor": "#ffc857ff",
+          "unknownColor": "#00000000",
+          "invalidColor": "#00000000"
+        },
+        "/global_costmap/costmap": {
+          "visible": false
+        },
+        "/scan": {
+          "visible": true,
+          "pointSize": 5,
+          "pointShape": "circle",
+          "decayTime": 0,
+          "colorMode": "flat",
+          "flatColor": "#ff4d6dff",
+          "colorField": "range",
+          "colorMap": "turbo"
+        },
+        "/slam_toolbox/scan_visualization": {
+          "visible": false
+        },
+        "/plan": {
+          "visible": true,
+          "type": "line",
+          "lineWidth": 0.05,
+          "gradient": [
+            "#00e5ff",
+            "#00e5ff"
+          ]
+        },
+        "/patrol/markers": {
+          "visible": true
+        },
+        "/world/markers": {
+          "visible": true
+        },
+        "/robolab/map_walls": {
+          "visible": true
+        }
+      }
+    },
+    "RawMessages!status": {
+      "topicPath": "/robolab/check_status",
+      "expansion": "all"
+    },
+    "Image!minimap": {
+      "imageMode": {
+        "imageTopic": "/robolab/minimap/compressed"
+      }
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "first": {
+      "first": "3D!robot",
+      "second": "Image!minimap",
+      "direction": "row",
+      "splitPercentage": 60
+    },
+    "second": "RawMessages!status",
+    "direction": "column",
+    "splitPercentage": 85
+  }
+}

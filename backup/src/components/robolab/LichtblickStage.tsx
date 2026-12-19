@@ -22,13 +22,18 @@ import type {
 } from './types';
 import {
   isAllowedLichtblickLayout,
+  resolveLabLayout,
   ROBOLAB_DEFAULT_LAYOUT,
 } from './types';
 import { buildTrustedLichtblickUrl, seedLichtblickViewerDefaults } from './api';
 import { LichtblickGuide, LichtblickIntroPrompt } from './LichtblickGuide';
+import { RoboticsDrivePad } from './RoboticsDrivePad';
+
+const BOOT_SLOW_MS = 5 * 60 * 1000;
 
 export interface LichtblickStageProps {
   labCode: RobolabModuleCode;
+  pendingLabCode?: RobolabModuleCode | null;
   userId?: number | null;
   seatStatus: RobolabNormalizedStatus;
   frozenBy: FrozenByRole;
@@ -40,6 +45,9 @@ export interface LichtblickStageProps {
   onStartSeat: () => void;
   startingSeat: boolean;
   mintFoxgloveUrl: () => Promise<string>;
+  mintTerminalWsUrl?: () => Promise<string>;
+  isGrading?: boolean;
+  onUserActivity?: () => void;
   pointerShieldActive: boolean;
   previewStandin: boolean;
   compactHeader?: boolean;
@@ -55,7 +63,7 @@ const LAYOUT_OPTIONS: Array<{
 }> = [
   { file: 'base.json', label: 'Base 3D', hint: '3D robot + LiDAR scan · recommended for s1 to s3, a2' },
   { file: 'camera.json', label: 'Camera', hint: '3D + live RGB-D camera feed · recommended for s4' },
-  { file: 'nav.json', label: 'Nav Map', hint: '3D + SLAM map, costmap & path · recommended for s5, a4' },
+  { file: 'nav.json', label: 'Nav Map', hint: '3D + map, costmap & path · recommended for s5, a4; whole-room view in a3, a5' },
   { file: 'detection.json', label: 'Vision', hint: '3D + YOLOX object boxes · recommended for a1' },
   { file: 'manip.json', label: 'Arm & Grip', hint: '3D + camera + arm trajectory · recommended for a3, a5' },
 ];
@@ -84,6 +92,7 @@ function writeLichtblickIntroSeen(userId: number | null | undefined): void {
 
 export const LichtblickStage: React.FC<LichtblickStageProps> = ({
   labCode,
+  pendingLabCode = null,
   userId = null,
   seatStatus,
   frozenBy,
@@ -95,6 +104,9 @@ export const LichtblickStage: React.FC<LichtblickStageProps> = ({
   onStartSeat,
   startingSeat,
   mintFoxgloveUrl,
+  mintTerminalWsUrl,
+  isGrading = false,
+  onUserActivity,
   pointerShieldActive,
   previewStandin,
   compactHeader = false,
@@ -179,7 +191,7 @@ export const LichtblickStage: React.FC<LichtblickStageProps> = ({
       if (seq !== ticketReqRef.current) return;
       const nextSrc = buildTrustedLichtblickUrl(
         wsUrl,
-        layoutFile,
+        resolveLabLayout(layoutFile, labCode),
         window.location.origin,
       );
       seedLichtblickViewerDefaults();
@@ -195,7 +207,7 @@ export const LichtblickStage: React.FC<LichtblickStageProps> = ({
         setLoadingTicket(false);
       }
     }
-  }, [layoutFile, mintFoxgloveUrl]);
+  }, [labCode, layoutFile, mintFoxgloveUrl]);
 
   useEffect(() => {
     if (!shouldMountIframe) {
@@ -342,6 +354,17 @@ export const LichtblickStage: React.FC<LichtblickStageProps> = ({
     }
     setReloadNonce((n) => n + 1);
   };
+
+  const booting = seatStatus === 'QUEUED' || seatStatus === 'PROVISIONING';
+  const [bootSlow, setBootSlow] = useState(false);
+  useEffect(() => {
+    if (!booting) return undefined;
+    const timer = window.setTimeout(() => setBootSlow(true), BOOT_SLOW_MS);
+    return () => {
+      window.clearTimeout(timer);
+      setBootSlow(false);
+    };
+  }, [booting]);
 
   const statusPill = (() => {
     if (seatStatus === 'FROZEN') {
@@ -542,6 +565,16 @@ export const LichtblickStage: React.FC<LichtblickStageProps> = ({
               presetsRef={presetsRef}
               onClose={handleCloseGuide}
             />
+            {labCode === 's5' && mintTerminalWsUrl && !introPromptOpen && !guideOpen && (
+              <RoboticsDrivePad
+                enabled={viewerReady}
+                blockedReason={isGrading ? 'Driving is paused while a check runs' : null}
+                mintTerminalWsUrl={mintTerminalWsUrl}
+                iframeRef={iframeRef}
+                stageRef={stageRef}
+                onUserActivity={onUserActivity}
+              />
+            )}
             {!dismissedControlsHint && !introPromptOpen && !guideOpen && (
               <div className="pointer-events-auto absolute top-12 right-2.5 z-10 inline-flex max-w-[calc(100%-20px)] items-center gap-2 rounded-full border border-[#2B2724] bg-[#191716]/95 px-2.5 py-1 text-xs text-slate-300 shadow-sm">
                 <span className="truncate">Drag: Orbit · Right-drag: Pan · Scroll: Zoom</span>
@@ -594,10 +627,15 @@ export const LichtblickStage: React.FC<LichtblickStageProps> = ({
             </div>
             <div className="max-w-sm space-y-1">
               <h2 className="font-display text-base font-bold text-slate-100">
-                Booting Kavach-3 ({labCode.toUpperCase()})
+                Booting Kavach-3 ({(pendingLabCode ?? labCode).toUpperCase()})
               </h2>
               <p className="text-xs leading-5 text-slate-300">
                 Read your Mission Brief on the left while Gazebo Harmonic and ROS 2 Jazzy start up.
+              </p>
+              <p role="status" className="text-xs leading-5 text-[#F6C6A6]">
+                {bootSlow
+                  ? 'Still booting after 5 minutes? Press End seat at the top, then launch the seat again.'
+                  : ''}
               </p>
             </div>
             <ol className="w-full max-w-xs space-y-1.5 rounded-2xl border border-[#2B2724] bg-[#191716] p-3 text-left text-xs">
@@ -644,7 +682,7 @@ export const LichtblickStage: React.FC<LichtblickStageProps> = ({
             </div>
             <div className="max-w-sm space-y-1.5">
               <h2 className="font-display text-base font-bold text-slate-100">
-                Ready to boot Kavach-3 ({labCode.toUpperCase()})
+                Ready to boot Kavach-3 ({(pendingLabCode ?? labCode).toUpperCase()})
               </h2>
               <p className="text-xs leading-5 text-slate-300">
                 Launch your isolated robotics seat to stream live Gazebo physics, ROS 2 topics, and interactive 3D telemetry.
